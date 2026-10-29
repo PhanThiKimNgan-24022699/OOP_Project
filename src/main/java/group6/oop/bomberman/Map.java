@@ -1,61 +1,78 @@
 package group6.oop.bomberman;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
-import java.io.*;
-import java.util.ArrayList;
-import java.util.List;
+
+import java.io.InputStream;
+import java.util.Scanner;
+
 public class Map {
-    private int level;
-    private int rows;
-    private int cols;
-    private final List<GameObj> objects = new ArrayList<>();
-    // đọc file ở resources
-    public void loadMap(String filePath) {
-        objects.clear();
-        InputStream in = Map.class.getResourceAsStream(filePath);
-        if (in == null) {
-            throw new RuntimeException("Không tìm thấy file bản đồ: " + filePath);
-        }
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(in))) {
-            // Dòng đầu: số màn, số hàng, số cột
-            String[] first = reader.readLine().trim().split("\\s+");
-            level = Integer.parseInt(first[0]);
-            rows = Integer.parseInt(first[1]);
-            cols = Integer.parseInt(first[2]);
-            // Các dòng sau: từng hàng của bản đồ
-            for (int row = 0; row < rows; row++) {
-                String line = reader.readLine();
-                if (line == null) break;
-                for (int col = 0; col < cols && col < line.length(); col++) {
-                    GameObj obj = EntityFactory.create(line.charAt(col), col, row);
-                    if (obj != null) {
-                        objects.add(obj);
-                    }
+    private int level, rows, cols;
+    private StaticObj[][] tiles;
+    private int playerCol, playerRow;
+    public void loadMap(String path) {
+        InputStream file = Map.class.getResourceAsStream(path);
+        Scanner sc = new Scanner(file);
+
+        level = sc.nextInt();
+        rows = sc.nextInt();
+        cols = sc.nextInt();
+        sc.nextLine();
+
+        System.out.println("Man: " + level + ", so hang: " + rows + ", so cot: " + cols);
+        tiles = new StaticObj[rows][cols];
+        for (int r = 0; r < rows; r++) {
+            String line = sc.nextLine();
+            for (int c = 0; c < cols; c++) {
+                char ch = line.charAt(c);
+                if (ch == '#') {
+                    tiles[r][c] = new Wall(c, r);
+                } else if (ch == '*') {
+                    tiles[r][c] = new Brick(c, r);
+                } else if (ch == 'x') {
+                    Brick b = new Brick(c, r);
+                    b.setHidden(new Portal(c, r));
+                    tiles[r][c] = b;
+                } else if (ch == 'p') {
+                    playerCol = c;
+                    playerRow = r;
+                    tiles[r][c] = new Grass(c, r);
+                } else {
+                    tiles[r][c] = new Grass(c, r);
                 }
             }
-        } catch (IOException e) {
-            throw new RuntimeException("Lỗi khi đọc file bản đồ: " + filePath, e);
         }
+        sc.close();
     }
-    public void addObject(GameObj obj) { objects.add(obj); }
-    public void removeObject(GameObj obj) { objects.remove(obj); }
+    public int getWidth() {
+        return cols * GameObj.TILE_SIZE;
+    }
+    public int getHeight() {
+        return rows * GameObj.TILE_SIZE;
+    }
     public void update() {
-        for (GameObj obj : new ArrayList<>(objects)) {
-            obj.update();
-        }
-        objects.removeIf(GameObj::isRemoved);
+        // sẽ viết sau
     }
+
     public void render(GraphicsContext gc) {
-        gc.setFill(Color.FORESTGREEN);
-        gc.fillRect(0, 0, getWidth(), getHeight());
-        // Vẽ từng đối tượng
-        for (GameObj obj : objects) {
-            obj.render(gc);
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                tiles[r][c].render(gc);
+            }
         }
     }
-    public int getLevel() { return level; }
-    public int getWidth() { return cols * GameObj.TILE_SIZE; }
-    public int getHeight() { return rows * GameObj.TILE_SIZE; }
-    public List<GameObj> getObjects() { return objects; }
+    public static void main(String[] args) {
+        Map m = new Map();
+        m.loadMap("/levels/level1.txt");
+        int dem = 0;
+        for (int r = 0; r < m.rows; r++) {
+            for (int c = 0; c < m.cols; c++) {
+                if (m.tiles[r][c] instanceof Wall) {
+                    dem++;
+                }
+            }
+        }
+        System.out.println("So o tuong: " + dem);
+        System.out.println("Nguoi choi o cot " + m.playerCol + ", hang " + m.playerRow);
+    }
+
 }
