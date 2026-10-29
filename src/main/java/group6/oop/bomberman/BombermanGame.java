@@ -19,7 +19,7 @@ public class BombermanGame extends Application {
         map = new Map();
         map.loadMap("/levels/level1.txt");
 
-        // Tìm Player được tạo từ ký tự 'p' trong file bản đồ.
+        // Tìm Player được tạo từ ký tự 'p' trong file bản đồ
         player = map.getObjects().stream()
                 .filter(Player.class::isInstance)
                 .map(Player.class::cast)
@@ -29,6 +29,12 @@ public class BombermanGame extends Application {
                                 "Không tìm thấy Player trong level1.txt"
                         )
                 );
+
+        player.setWorld(
+                map.getObjects(),
+                map.getWidth(),
+                map.getHeight()
+        );
 
         Canvas canvas = new Canvas(
                 map.getWidth(),
