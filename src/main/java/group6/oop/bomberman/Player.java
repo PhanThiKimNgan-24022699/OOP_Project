@@ -1,4 +1,3 @@
-
 package group6.oop.bomberman;
 
 import javafx.scene.canvas.GraphicsContext;
@@ -133,7 +132,6 @@ public class Player extends PlayerObj {
             return true;
         }
 
-        // Thu nhỏ hitbox so với ô 32x32 của nhân vật
         double inset = 5;
         double left = nextX + inset;
         double right = nextX + GameObj.TILE_SIZE - inset;
@@ -144,6 +142,30 @@ public class Player extends PlayerObj {
             if (obj == this || obj.isRemoved()) {
                 continue;
             }
+
+            if (obj instanceof Bomb) {
+                // Vùng va chạm hiện tại của player
+                boolean currentlyOverlapping =
+                        x + inset < obj.x + GameObj.TILE_SIZE
+                                && x + GameObj.TILE_SIZE - inset > obj.x
+                                && y + inset < obj.y + GameObj.TILE_SIZE
+                                && y + GameObj.TILE_SIZE - inset > obj.y;
+
+                if (currentlyOverlapping) {
+                    continue;
+                }
+
+                boolean hitBomb =
+                        nextX + inset < obj.x + GameObj.TILE_SIZE
+                                && nextX + GameObj.TILE_SIZE - inset > obj.x
+                                && nextY + inset < obj.y + GameObj.TILE_SIZE
+                                && nextY + GameObj.TILE_SIZE - inset > obj.y;
+
+                if (hitBomb) {
+                    return false;
+                }
+            }
+
 
             if (obj instanceof StaticObj
                     && !((StaticObj) obj).isPassable()) {
