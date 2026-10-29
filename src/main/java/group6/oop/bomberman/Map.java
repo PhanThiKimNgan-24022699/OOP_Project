@@ -11,6 +11,10 @@ public class Map {
     private int playerCol, playerRow;
     public void loadMap(String path) {
         InputStream file = Map.class.getResourceAsStream(path);
+        if (file == null) {
+            System.out.println("Khong tim thay file ban do: " + path);
+            return;
+        }
         Scanner sc = new Scanner(file);
 
         level = sc.nextInt();
@@ -21,9 +25,19 @@ public class Map {
         System.out.println("Man: " + level + ", so hang: " + rows + ", so cot: " + cols);
         tiles = new StaticObj[rows][cols];
         for (int r = 0; r < rows; r++) {
-            String line = sc.nextLine();
+            String line;
+            if (sc.hasNextLine()) {
+                line = sc.nextLine();
+            } else {
+                line = "";
+            }
             for (int c = 0; c < cols; c++) {
-                char ch = line.charAt(c);
+                char ch;
+                if (c < line.length()) {
+                    ch = line.charAt(c);
+                } else {
+                    ch = '#';
+                }
                 if (ch == '#') {
                     tiles[r][c] = new Wall(c, r);
                 } else if (ch == '*') {
@@ -60,6 +74,59 @@ public class Map {
             }
         }
     }
+    public boolean isBlocked(int c, int r) {
+        if (r < 0 || r >= rows || c < 0 || c >= cols) {
+            return true;
+        }
+        if (tiles[r][c].isPassable()) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+    public boolean canMoveTo(double x, double y) {
+        int size = GameObj.TILE_SIZE;
+
+        int left = (int) (x / size);
+        int right = (int) ((x + size - 1) / size);
+        int top = (int) (y / size);
+        int bottom = (int) ((y + size - 1) / size);
+
+        if (isBlocked(left, top)) {
+            return false;
+        }
+        if (isBlocked(right, top)) {
+            return false;
+        }
+        if (isBlocked(left, bottom)) {
+            return false;
+        }
+        if (isBlocked(right, bottom)) {
+            return false;
+        }
+        return true;
+    }
+    public void destroyBrick(int c, int r) {
+        if (tiles[r][c] instanceof Brick) {
+            Brick b = (Brick) tiles[r][c];
+            if (b.getHidden() != null) {
+                tiles[r][c] = b.getHidden();
+            } else {
+                tiles[r][c] = new Grass(c, r);
+            }
+        }
+    }
+    public int getPlayerCol() {
+        return playerCol;
+    }
+
+    public int getPlayerRow() {
+        return playerRow;
+    }
+
+    public int getLevel() {
+        return level;
+    }
     public static void main(String[] args) {
         Map m = new Map();
         m.loadMap("/levels/level1.txt");
@@ -73,6 +140,8 @@ public class Map {
         }
         System.out.println("So o tuong: " + dem);
         System.out.println("Nguoi choi o cot " + m.playerCol + ", hang " + m.playerRow);
+        m.destroyBrick(3, 3);
+        System.out.println("O (3,3) sau khi pha: " + m.tiles[3][3].getClass().getSimpleName());
     }
 
 }
