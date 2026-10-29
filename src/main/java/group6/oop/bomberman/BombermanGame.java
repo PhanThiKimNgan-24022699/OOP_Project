@@ -92,6 +92,25 @@ public class BombermanGame extends Application {
                     player.setMoving(Direction.RIGHT, true);
                     break;
 
+
+                case SPACE:
+                    //đặt bom ở ô hiện tại của player
+                    int col = player.getCol();
+                    int row = player.getRow();
+
+                    boolean bombExists = map.getObjects().stream()
+                            .anyMatch(obj ->
+                                    obj instanceof Bomb
+                                            && !obj.isRemoved()
+                                            && obj.getCol() == col
+                                            && obj.getRow() == row
+                            );
+
+                    if (!bombExists) {
+                        map.addObject(new Bomb(col, row, map));
+                    }
+                    break;
+
                 default:
                     break;
             }
