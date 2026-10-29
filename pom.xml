@@ -61,7 +61,7 @@
                         <!-- Default configuration for running with: mvn clean javafx:run -->
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>group6.oop.bomberman/group6.oop.bomberman.HelloApplication</mainClass>
+                            <mainClass>group6.oop.bomberman/group6.oop.bomberman.BombermanGame</mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>
