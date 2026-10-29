@@ -1,7 +1,10 @@
+
 package group6.oop.bomberman;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+
+import java.util.List;
 
 public class Player extends PlayerObj {
 
@@ -12,25 +15,39 @@ public class Player extends PlayerObj {
     private boolean movingLeft;
     private boolean movingRight;
 
+    // Các đối tượng trong thế giới game
+    private List<GameObj> worldObjects;
+
+    // Kích thước bản đồ
+    private double worldWidth;
+    private double worldHeight;
+
     public Player(int col, int row) {
         super(col, row, DEFAULT_SPEED);
         color = Color.ORANGE;
     }
 
+    // Nhận danh sách đối tượng và kích thước bản đồ
+    public void setWorld(List<GameObj> objects,
+                         double width,
+                         double height) {
+        this.worldObjects = objects;
+        this.worldWidth = width;
+        this.worldHeight = height;
+    }
+
+    // Bật hoặc tắt trạng thái di chuyển theo từng hướng
     public void setMoving(Direction direction, boolean moving) {
         switch (direction) {
             case UP:
                 movingUp = moving;
                 break;
-
             case DOWN:
                 movingDown = moving;
                 break;
-
             case LEFT:
                 movingLeft = moving;
                 break;
-
             case RIGHT:
                 movingRight = moving;
                 break;
@@ -62,15 +79,95 @@ public class Player extends PlayerObj {
             direction = Direction.RIGHT;
         }
 
-        // Không để tốc độ đi chéo nhanh hơn đi thẳng
+        // Chuẩn hóa tốc độ khi di chuyển chéo
         if (dx != 0 && dy != 0) {
             dx /= Math.sqrt(2);
             dy /= Math.sqrt(2);
         }
 
-        x += dx;
-        y += dy;
+        // Xử lý từng trục để nhân vật có thể trượt dọc tường
+        moveX(dx);
+        moveY(dy);
     }
+
+    private void moveX(double dx) {
+        if (dx == 0) {
+            return;
+        }
+
+        double nextX = x + dx;
+
+        // Không cho nhân vật ra ngoài biên ngang
+        if (nextX < 0
+                || nextX + GameObj.TILE_SIZE > worldWidth) {
+            return;
+        }
+
+        if (canMoveTo(nextX, y)) {
+            x = nextX;
+        }
+    }
+
+    private void moveY(double dy) {
+        if (dy == 0) {
+            return;
+        }
+
+        double nextY = y + dy;
+
+        // Không cho nhân vật ra ngoài biên dọc
+        if (nextY < 0
+                || nextY + GameObj.TILE_SIZE > worldHeight) {
+            return;
+        }
+
+        if (canMoveTo(x, nextY)) {
+            y = nextY;
+        }
+    }
+
+    // Kiểm tra vị trí tiếp theo có va chạm vật cản không
+
+    private boolean canMoveTo(double nextX, double nextY) {
+        if (worldObjects == null) {
+            return true;
+        }
+
+        // Thu nhỏ hitbox so với ô 32x32 của nhân vật
+        double inset = 5;
+        double left = nextX + inset;
+        double right = nextX + GameObj.TILE_SIZE - inset;
+        double top = nextY + inset;
+        double bottom = nextY + GameObj.TILE_SIZE - inset;
+
+        for (GameObj obj : worldObjects) {
+            if (obj == this || obj.isRemoved()) {
+                continue;
+            }
+
+            if (obj instanceof StaticObj
+                    && !((StaticObj) obj).isPassable()) {
+
+                double objLeft = obj.x;
+                double objRight = obj.x + GameObj.TILE_SIZE;
+                double objTop = obj.y;
+                double objBottom = obj.y + GameObj.TILE_SIZE;
+
+                boolean collision =
+                        left < objRight
+                                && right > objLeft
+                                && top < objBottom
+                                && bottom > objTop;
+
+                if (collision) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
 
     @Override
     public void update() {
@@ -79,7 +176,8 @@ public class Player extends PlayerObj {
 
     @Override
     public void render(GraphicsContext gc) {
-        // Vẽ nhân vật tạm thời bằng hình tròn
+
+        // Vẽ thân nhân vật
         gc.setFill(Color.ORANGE);
         gc.fillOval(
                 x + 4,
@@ -88,7 +186,7 @@ public class Player extends PlayerObj {
                 GameObj.TILE_SIZE - 8
         );
 
-        // Vẽ mắt để nhận biết hướng nhìn
+        // Vẽ mắt nhân vật
         gc.setFill(Color.BLACK);
 
         switch (direction) {
