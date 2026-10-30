@@ -1,4 +1,3 @@
-
 package group6.oop.bomberman;
 
 import javafx.scene.canvas.GraphicsContext;
@@ -27,9 +26,16 @@ public class Map {
     private int playerCol;
     private int playerRow;
 
+    // Hệ thống tính điểm
+    private int score = 0;
+
+    // Điểm nhận được khi phá một viên gạch
+    private static final int BRICK_SCORE = 10;
+
     // Đọc file bản đồ trong resources
     public void loadMap(String filePath) {
         objects.clear();
+        score = 0;
 
         InputStream in = Map.class.getResourceAsStream(filePath);
 
@@ -57,7 +63,7 @@ public class Map {
 
             tiles = new StaticObj[rows][cols];
 
-            // Đọc từng hàng của bản đồ.
+            // Đọc từng hàng của bản đồ
             for (int row = 0; row < rows; row++) {
 
                 String line = reader.readLine();
@@ -94,10 +100,10 @@ public class Map {
                         obj = new Grass(col, row);
                     }
 
-                    // Lưu vào mảng bản đồ.
+                    // Lưu vào mảng bản đồ
                     tiles[row][col] = obj;
 
-                    // Đồng thời đưa vào danh sách đối tượng.
+                    // Đưa vào danh sách đối tượng
                     objects.add(obj);
                 }
             }
@@ -135,17 +141,17 @@ public class Map {
         return tiles[row][col];
     }
 
-    // Cập nhật các đối tượng trong game.
+    // Cập nhật các đối tượng trong game
     public void update() {
 
-        // Dùng bản sao để tránh lỗi khi Bomb thêm Flame.
+        // Dùng bản sao để tránh lỗi khi Bomb thêm Flame
         for (GameObj obj : new ArrayList<>(objects)) {
             if (!obj.isRemoved()) {
                 obj.update();
             }
         }
 
-        // Xóa đối tượng đã bị loại bỏ khỏi game.
+        // Xóa đối tượng đã bị loại bỏ khỏi game
         Iterator<GameObj> iterator = objects.iterator();
 
         while (iterator.hasNext()) {
@@ -158,7 +164,7 @@ public class Map {
         }
     }
 
-    // Vẽ bản đồ và các đối tượng.
+    // Vẽ bản đồ và các đối tượng
     public void render(GraphicsContext gc) {
 
         gc.setFill(Color.FORESTGREEN);
@@ -182,6 +188,11 @@ public class Map {
 
     public int getHeight() {
         return rows * GameObj.TILE_SIZE;
+    }
+
+    // Lấy điểm hiện tại
+    public int getScore() {
+        return score;
     }
 
     // Kiểm tra ô có bị chặn hay không
@@ -224,7 +235,7 @@ public class Map {
         return true;
     }
 
-    // Phá gạch và khôi phục Portal ẩn hoặc Grass
+    // Phá gạch và cộng điểm
     public void destroyBrick(int c, int r) {
 
         if (r < 0 || r >= rows
@@ -232,20 +243,27 @@ public class Map {
             return;
         }
 
+        // Chỉ cộng điểm nếu ô hiện tại thực sự là Brick
         if (tiles[r][c] instanceof Brick) {
 
             Brick brick = (Brick) tiles[r][c];
 
+            // Cộng điểm một lần khi viên gạch bị phá
+            score += BRICK_SCORE;
+
+            // Xóa viên gạch khỏi danh sách đối tượng
             objects.remove(brick);
 
             StaticObj replacement;
 
+            // Khôi phục Portal nếu có Portal ẩn
             if (brick.getHidden() != null) {
                 replacement = brick.getHidden();
             } else {
                 replacement = new Grass(c, r);
             }
 
+            // Cập nhật lại bản đồ
             tiles[r][c] = replacement;
             objects.add(replacement);
         }
