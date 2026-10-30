@@ -7,14 +7,9 @@ import java.util.List;
 
 public class Player extends PlayerObj {
 
-    private static final double DEFAULT_SPEED = 2.0;
+    private static final int MOVE_DISTANCE = GameObj.TILE_SIZE;
 
-    private boolean movingUp;
-    private boolean movingDown;
-    private boolean movingLeft;
-    private boolean movingRight;
-
-    // Các đối tượng trong thế giới game
+    // Các đối tượng trong game
     private List<GameObj> worldObjects;
 
     // Kích thước bản đồ
@@ -22,7 +17,7 @@ public class Player extends PlayerObj {
     private double worldHeight;
 
     public Player(int col, int row) {
-        super(col, row, DEFAULT_SPEED);
+        super(col, row, 1);
         color = Color.ORANGE;
     }
 
@@ -30,121 +25,64 @@ public class Player extends PlayerObj {
     public void setWorld(List<GameObj> objects,
                          double width,
                          double height) {
+
         this.worldObjects = objects;
         this.worldWidth = width;
         this.worldHeight = height;
     }
 
-    // Bật hoặc tắt trạng thái di chuyển theo từng hướng
-    public void setMoving(Direction direction, boolean moving) {
-        switch (direction) {
-            case UP:
-                movingUp = moving;
-                break;
-            case DOWN:
-                movingDown = moving;
-                break;
-            case LEFT:
-                movingLeft = moving;
-                break;
-            case RIGHT:
-                movingRight = moving;
-                break;
-        }
-    }
+    // Di chuyển đúng một ô theo hướng được nhấn.
+    public void moveOneTile(Direction newDirection) {
 
-    @Override
-    public void move() {
-        double dx = 0;
-        double dy = 0;
-
-        if (movingUp) {
-            dy -= speed;
-            direction = Direction.UP;
-        }
-
-        if (movingDown) {
-            dy += speed;
-            direction = Direction.DOWN;
-        }
-
-        if (movingLeft) {
-            dx -= speed;
-            direction = Direction.LEFT;
-        }
-
-        if (movingRight) {
-            dx += speed;
-            direction = Direction.RIGHT;
-        }
-
-        // Chuẩn hóa tốc độ khi di chuyển chéo
-        if (dx != 0 && dy != 0) {
-            dx /= Math.sqrt(2);
-            dy /= Math.sqrt(2);
-        }
-
-        // Xử lý từng trục để nhân vật có thể trượt dọc tường
-        moveX(dx);
-        moveY(dy);
-    }
-
-    private void moveX(double dx) {
-        if (dx == 0) {
+        if (newDirection == null) {
             return;
         }
 
-        double nextX = x + dx;
+        // Cập nhật hướng nhìn của nhân vật.
+        direction = newDirection;
 
-        // Không cho nhân vật ra ngoài biên ngang
+        double nextX = x + newDirection.getDx() * MOVE_DISTANCE;
+        double nextY = y + newDirection.getDy() * MOVE_DISTANCE;
+
+        // Kiểm tra giới hạn bản đồ.
         if (nextX < 0
-                || nextX + GameObj.TILE_SIZE > worldWidth) {
-            return;
-        }
-
-        if (canMoveTo(nextX, y)) {
-            x = nextX;
-        }
-    }
-
-    private void moveY(double dy) {
-        if (dy == 0) {
-            return;
-        }
-
-        double nextY = y + dy;
-
-        // Không cho nhân vật ra ngoài biên dọc
-        if (nextY < 0
+                || nextY < 0
+                || nextX + GameObj.TILE_SIZE > worldWidth
                 || nextY + GameObj.TILE_SIZE > worldHeight) {
             return;
         }
 
-        if (canMoveTo(x, nextY)) {
+        // Chỉ di chuyển nếu vị trí mới không bị vật cản
+        if (canMoveTo(nextX, nextY)) {
+            x = nextX;
             y = nextY;
         }
     }
 
     // Kiểm tra vị trí tiếp theo có va chạm vật cản không
-
     private boolean canMoveTo(double nextX, double nextY) {
+
         if (worldObjects == null) {
             return true;
         }
 
         double inset = 5;
+
         double left = nextX + inset;
         double right = nextX + GameObj.TILE_SIZE - inset;
         double top = nextY + inset;
         double bottom = nextY + GameObj.TILE_SIZE - inset;
 
         for (GameObj obj : worldObjects) {
+
             if (obj == this || obj.isRemoved()) {
                 continue;
             }
 
+            // Kiểm tra va chạm với bom.
             if (obj instanceof Bomb) {
-                // Vùng va chạm hiện tại của player
+
+                // Nếu Player đang đứng trong quả bom thì được phép rời đi.
                 boolean currentlyOverlapping =
                         x + inset < obj.x + GameObj.TILE_SIZE
                                 && x + GameObj.TILE_SIZE - inset > obj.x
@@ -156,17 +94,17 @@ public class Player extends PlayerObj {
                 }
 
                 boolean hitBomb =
-                        nextX + inset < obj.x + GameObj.TILE_SIZE
-                                && nextX + GameObj.TILE_SIZE - inset > obj.x
-                                && nextY + inset < obj.y + GameObj.TILE_SIZE
-                                && nextY + GameObj.TILE_SIZE - inset > obj.y;
+                        left < obj.x + GameObj.TILE_SIZE
+                                && right > obj.x
+                                && top < obj.y + GameObj.TILE_SIZE
+                                && bottom > obj.y;
 
                 if (hitBomb) {
                     return false;
                 }
             }
 
-
+            // Kiểm tra va chạm với tường và gạch.
             if (obj instanceof StaticObj
                     && !((StaticObj) obj).isPassable()) {
 
@@ -190,17 +128,23 @@ public class Player extends PlayerObj {
         return true;
     }
 
-
+    // Không cần di chuyển liên tục trong game loop nữa.
     @Override
-    public void update() {
-        move();
+    public void move() {
+        // Player chỉ di chuyển khi người chơi nhấn phím.
     }
 
     @Override
+    public void update() {
+        // Không xử lý di chuyển liên tục tại đây.
+    }
+
+    // Vẽ nhân vật.
+    @Override
     public void render(GraphicsContext gc) {
 
-        // Vẽ thân nhân vật
         gc.setFill(Color.ORANGE);
+
         gc.fillOval(
                 x + 4,
                 y + 4,
@@ -208,10 +152,10 @@ public class Player extends PlayerObj {
                 GameObj.TILE_SIZE - 8
         );
 
-        // Vẽ mắt nhân vật
         gc.setFill(Color.BLACK);
 
         switch (direction) {
+
             case UP:
                 gc.fillOval(x + 9, y + 7, 4, 4);
                 gc.fillOval(x + 19, y + 7, 4, 4);
