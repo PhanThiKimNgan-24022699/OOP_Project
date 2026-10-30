@@ -1,4 +1,3 @@
-
 package group6.oop.bomberman;
 
 import javafx.animation.AnimationTimer;
@@ -10,10 +9,23 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class BombermanGame extends Application {
 
     private Map map;
     private Player player;
+
+    private final Set<KeyCode> pressedKeys = new HashSet<>();
+
+    private KeyCode heldMovementKey = null;
+
+    // Khoảng thời gian giữa hai lần di chuyển
+    private static final long MOVE_INTERVAL = 180_000_000L;
+
+    // Thời điểm được phép di chuyển ô tiếp theo
+    private long nextMoveTime = 0;
 
     @Override
     public void start(Stage stage) {
@@ -21,16 +33,14 @@ public class BombermanGame extends Application {
         map = new Map();
         map.loadMap("/levels/level1.txt");
 
-        // Tạo Player tại vị trí ký tự 'p' trong file bản đồ.
+        // Tạo Player tại vị trí ký tự 'p'
         player = new Player(
                 map.getPlayerCol(),
                 map.getPlayerRow()
         );
 
-        // Thêm Player vào danh sách đối tượng của Map.
         map.addObject(player);
 
-        // Cung cấp danh sách đối tượng và kích thước bản đồ cho Player.
         player.setWorld(
                 map.getObjects(),
                 map.getWidth(),
@@ -46,7 +56,6 @@ public class BombermanGame extends Application {
 
         Scene scene = new Scene(new Group(canvas));
 
-        // Kết nối bàn phím với nhân vật.
         setupPlayerControls(scene);
 
         stage.setTitle("Bomberman");
@@ -56,11 +65,14 @@ public class BombermanGame extends Application {
 
         scene.getRoot().requestFocus();
 
-        // Vòng lặp game.
+        // Vòng lặp game
         AnimationTimer gameLoop = new AnimationTimer() {
 
             @Override
             public void handle(long now) {
+
+                updateHeldMovement();
+
                 map.update();
                 map.render(gc);
             }
@@ -69,90 +81,114 @@ public class BombermanGame extends Application {
         gameLoop.start();
     }
 
+    // Thiết lập điều khiển bàn phím
     private void setupPlayerControls(Scene scene) {
 
         scene.setOnKeyPressed(event -> {
 
             KeyCode key = event.getCode();
 
-            switch (key) {
+            if (!pressedKeys.add(key)) {
+                return;
+            }
 
-                case UP:
-                case W:
-                    player.setMoving(Direction.UP, true);
-                    break;
+            if (isMovementKey(key)) {
 
-                case DOWN:
-                case S:
-                    player.setMoving(Direction.DOWN, true);
-                    break;
+                heldMovementKey = key;
 
-                case LEFT:
-                case A:
-                    player.setMoving(Direction.LEFT, true);
-                    break;
+                movePlayerByKey(key);
 
-                case RIGHT:
-                case D:
-                    player.setMoving(Direction.RIGHT, true);
-                    break;
+                nextMoveTime = System.nanoTime() + MOVE_INTERVAL;
+            }
 
-                case SPACE:
+            else if (key == KeyCode.SPACE) {
 
-                    // Đặt bom tại ô hiện tại của player
-                    int col = player.getCol();
-                    int row = player.getRow();
+                int col = player.getCol();
+                int row = player.getRow();
 
-                    // Kiểm tra xem ô này đã có bom chưa
-                    boolean bombExists = map.getObjects().stream()
-                            .anyMatch(obj ->
-                                    obj instanceof Bomb
-                                            && !obj.isRemoved()
-                                            && obj.getCol() == col
-                                            && obj.getRow() == row
-                            );
+                boolean bombExists = map.getObjects().stream()
+                        .anyMatch(obj ->
+                                obj instanceof Bomb
+                                        && !obj.isRemoved()
+                                        && obj.getCol() == col
+                                        && obj.getRow() == row
+                        );
 
-                    // Chỉ đặt bom nếu ô đó chưa có bom
-                    if (!bombExists) {
-                        map.addObject(new Bomb(col, row, map));
-                    }
-
-                    break;
-
-                default:
-                    break;
+                if (!bombExists) {
+                    map.addObject(new Bomb(col, row, map));
+                }
             }
         });
 
+        // thả phím
         scene.setOnKeyReleased(event -> {
 
             KeyCode key = event.getCode();
 
-            switch (key) {
+            pressedKeys.remove(key);
 
-                case UP:
-                case W:
-                    player.setMoving(Direction.UP, false);
-                    break;
-
-                case DOWN:
-                case S:
-                    player.setMoving(Direction.DOWN, false);
-                    break;
-
-                case LEFT:
-                case A:
-                    player.setMoving(Direction.LEFT, false);
-                    break;
-
-                case RIGHT:
-                case D:
-                    player.setMoving(Direction.RIGHT, false);
-                    break;
-
-                default:
-                    break;
+            if (key == heldMovementKey) {
+                heldMovementKey = null;
             }
         });
+    }
+
+    // Kiểm tra có phải phím di chuyển không
+    private boolean isMovementKey(KeyCode key) {
+
+        return key == KeyCode.UP
+                || key == KeyCode.DOWN
+                || key == KeyCode.LEFT
+                || key == KeyCode.RIGHT
+                || key == KeyCode.W
+                || key == KeyCode.A
+                || key == KeyCode.S
+                || key == KeyCode.D;
+    }
+
+    private void movePlayerByKey(KeyCode key) {
+
+        switch (key) {
+
+            case UP:
+            case W:
+                player.moveOneTile(Direction.UP);
+                break;
+
+            case DOWN:
+            case S:
+                player.moveOneTile(Direction.DOWN);
+                break;
+
+            case LEFT:
+            case A:
+                player.moveOneTile(Direction.LEFT);
+                break;
+
+            case RIGHT:
+            case D:
+                player.moveOneTile(Direction.RIGHT);
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    private void updateHeldMovement() {
+
+        if (heldMovementKey == null) {
+            return;
+        }
+
+        long currentTime = System.nanoTime();
+
+        if (currentTime >= nextMoveTime) {
+
+            movePlayerByKey(heldMovementKey);
+
+            // Đặt thời điểm cho lần di chuyển tiếp theo
+            nextMoveTime = currentTime + MOVE_INTERVAL;
+        }
     }
 }
