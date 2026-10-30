@@ -251,8 +251,6 @@ public class Map {
             // Cộng điểm một lần khi viên gạch bị phá
             score += BRICK_SCORE;
 
-            // Xóa viên gạch khỏi danh sách đối tượng
-            objects.remove(brick);
 
             StaticObj replacement;
 
@@ -265,7 +263,8 @@ public class Map {
 
             // Cập nhật lại bản đồ
             tiles[r][c] = replacement;
-            objects.add(replacement);
+            int index = objects.indexOf(brick);
+            objects.set(index, replacement);
         }
     }
 
