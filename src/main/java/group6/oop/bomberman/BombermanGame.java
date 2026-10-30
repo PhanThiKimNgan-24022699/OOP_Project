@@ -7,6 +7,8 @@ import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 import java.util.HashSet;
@@ -20,6 +22,8 @@ public class BombermanGame extends Application {
     private final Set<KeyCode> pressedKeys = new HashSet<>();
 
     private KeyCode heldMovementKey = null;
+
+    private static final int HUD_HEIGHT = 36;
 
     // Khoảng thời gian giữa hai lần di chuyển
     private static final long MOVE_INTERVAL = 180_000_000L;
@@ -47,9 +51,10 @@ public class BombermanGame extends Application {
                 map.getHeight()
         );
 
+        // Tạo Canvas có thêm khoảng trống dành cho HUD
         Canvas canvas = new Canvas(
                 map.getWidth(),
-                map.getHeight()
+                map.getHeight() + HUD_HEIGHT
         );
 
         GraphicsContext gc = canvas.getGraphicsContext2D();
@@ -68,17 +73,69 @@ public class BombermanGame extends Application {
         // Vòng lặp game
         AnimationTimer gameLoop = new AnimationTimer() {
 
+
             @Override
             public void handle(long now) {
 
                 updateHeldMovement();
 
                 map.update();
-                map.render(gc);
+
+                // Cập nhật High Score
+                HighScoreManager.updateHighScore(map.getScore());
+
+                renderGame(gc);
             }
+
         };
 
         gameLoop.start();
+    }
+
+
+    private void renderGame(GraphicsContext gc) {
+
+        // Vẽ thanh thông tin
+        gc.setFill(Color.rgb(35, 35, 35));
+        gc.fillRect(
+                0,
+                0,
+                map.getWidth(),
+                HUD_HEIGHT
+        );
+
+        gc.setFill(Color.WHITE);
+        gc.setFont(Font.font("Arial", 18));
+
+        // Điểm hiện tại
+        gc.fillText(
+                "SCORE: " + map.getScore(),
+                12,
+                24
+        );
+
+        // Điểm cao nhất
+        gc.fillText(
+                "HIGH SCORE: " + HighScoreManager.getHighScore(),
+                180,
+                24
+        );
+
+        // Màn chơi
+        gc.fillText(
+                "LEVEL: " + map.getLevel(),
+                map.getWidth() - 110,
+                24
+        );
+
+        // Vẽ bản đồ bên dưới thanh thông tin
+        gc.save();
+
+        gc.translate(0, HUD_HEIGHT);
+
+        map.render(gc);
+
+        gc.restore();
     }
 
     // Thiết lập điều khiển bàn phím
@@ -120,7 +177,7 @@ public class BombermanGame extends Application {
             }
         });
 
-        // thả phím
+        // Khi thả phím
         scene.setOnKeyReleased(event -> {
 
             KeyCode key = event.getCode();
@@ -175,6 +232,7 @@ public class BombermanGame extends Application {
         }
     }
 
+    // Xử lý khi người chơi giữ phím di chuyển
     private void updateHeldMovement() {
 
         if (heldMovementKey == null) {
@@ -187,7 +245,6 @@ public class BombermanGame extends Application {
 
             movePlayerByKey(heldMovementKey);
 
-            // Đặt thời điểm cho lần di chuyển tiếp theo
             nextMoveTime = currentTime + MOVE_INTERVAL;
         }
     }
