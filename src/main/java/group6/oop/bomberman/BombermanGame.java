@@ -1,3 +1,4 @@
+
 package group6.oop.bomberman;
 
 import javafx.animation.AnimationTimer;
@@ -16,20 +17,20 @@ public class BombermanGame extends Application {
 
     @Override
     public void start(Stage stage) {
+
         map = new Map();
         map.loadMap("/levels/level1.txt");
 
-        // Tìm Player được tạo từ ký tự 'p' trong file bản đồ
-        player = map.getObjects().stream()
-                .filter(Player.class::isInstance)
-                .map(Player.class::cast)
-                .findFirst()
-                .orElseThrow(() ->
-                        new IllegalStateException(
-                                "Không tìm thấy Player trong level1.txt"
-                        )
-                );
+        // Tạo Player tại vị trí ký tự 'p' trong file bản đồ.
+        player = new Player(
+                map.getPlayerCol(),
+                map.getPlayerRow()
+        );
 
+        // Thêm Player vào danh sách đối tượng của Map.
+        map.addObject(player);
+
+        // Cung cấp danh sách đối tượng và kích thước bản đồ cho Player.
         player.setWorld(
                 map.getObjects(),
                 map.getWidth(),
@@ -55,8 +56,9 @@ public class BombermanGame extends Application {
 
         scene.getRoot().requestFocus();
 
-        // Vòng lặp game hiện có của người A.
+        // Vòng lặp game.
         AnimationTimer gameLoop = new AnimationTimer() {
+
             @Override
             public void handle(long now) {
                 map.update();
@@ -68,10 +70,13 @@ public class BombermanGame extends Application {
     }
 
     private void setupPlayerControls(Scene scene) {
+
         scene.setOnKeyPressed(event -> {
+
             KeyCode key = event.getCode();
 
             switch (key) {
+
                 case UP:
                 case W:
                     player.setMoving(Direction.UP, true);
@@ -92,12 +97,13 @@ public class BombermanGame extends Application {
                     player.setMoving(Direction.RIGHT, true);
                     break;
 
-
                 case SPACE:
-                    //đặt bom ở ô hiện tại của player
+
+                    // Đặt bom tại ô hiện tại của player
                     int col = player.getCol();
                     int row = player.getRow();
 
+                    // Kiểm tra xem ô này đã có bom chưa
                     boolean bombExists = map.getObjects().stream()
                             .anyMatch(obj ->
                                     obj instanceof Bomb
@@ -106,9 +112,11 @@ public class BombermanGame extends Application {
                                             && obj.getRow() == row
                             );
 
+                    // Chỉ đặt bom nếu ô đó chưa có bom
                     if (!bombExists) {
                         map.addObject(new Bomb(col, row, map));
                     }
+
                     break;
 
                 default:
@@ -117,9 +125,11 @@ public class BombermanGame extends Application {
         });
 
         scene.setOnKeyReleased(event -> {
+
             KeyCode key = event.getCode();
 
             switch (key) {
+
                 case UP:
                 case W:
                     player.setMoving(Direction.UP, false);
