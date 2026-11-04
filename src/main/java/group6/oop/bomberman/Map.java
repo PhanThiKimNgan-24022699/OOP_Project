@@ -3,13 +3,18 @@ package group6.oop.bomberman;
 import javafx.scene.canvas.GraphicsContext;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Map {
     private int level, rows, cols;
     private StaticObj[][] tiles;
     private int playerCol, playerRow;
+    private ArrayList<GameObj> objects = new ArrayList<>();
+    private int score = 0;
     public void loadMap(String path) {
+        objects.clear();
+        score = 0;
         InputStream file = Map.class.getResourceAsStream(path);
         if (file == null) {
             System.out.println("Khong tim thay file ban do: " + path);
@@ -64,7 +69,16 @@ public class Map {
         return rows * GameObj.TILE_SIZE;
     }
     public void update() {
-        // sẽ viết sau
+        ArrayList<GameObj> banSao = new ArrayList<>(objects);
+        for (GameObj obj : banSao) {
+            obj.update();
+        }
+
+        for (int i = objects.size() - 1; i >= 0; i--) {
+            if (objects.get(i).isRemoved()) {
+                objects.remove(i);
+            }
+        }
     }
 
     public void render(GraphicsContext gc) {
@@ -72,6 +86,9 @@ public class Map {
             for (int c = 0; c < cols; c++) {
                 tiles[r][c].render(gc);
             }
+        }
+        for (GameObj obj : objects) {
+            obj.render(gc);
         }
     }
     public boolean isBlocked(int c, int r) {
@@ -108,6 +125,7 @@ public class Map {
     }
     public void destroyBrick(int c, int r) {
         if (tiles[r][c] instanceof Brick) {
+            score += 10;
             Brick b = (Brick) tiles[r][c];
             if (b.getHidden() != null) {
                 tiles[r][c] = b.getHidden();
@@ -122,6 +140,24 @@ public class Map {
 
     public int getPlayerRow() {
         return playerRow;
+    }
+    public void addObject(GameObj obj) {
+        objects.add(obj);
+    }
+
+    public ArrayList<GameObj> getObjects() {
+        return objects;
+    }
+
+    public StaticObj getTile(int c, int r) {
+        if (r < 0 || r >= rows || c < 0 || c >= cols) {
+            return null;
+        }
+        return tiles[r][c];
+    }
+
+    public int getScore() {
+        return score;
     }
 
     public int getLevel() {
@@ -142,6 +178,7 @@ public class Map {
         System.out.println("Nguoi choi o cot " + m.playerCol + ", hang " + m.playerRow);
         m.destroyBrick(3, 3);
         System.out.println("O (3,3) sau khi pha: " + m.tiles[3][3].getClass().getSimpleName());
+        System.out.println("Diem: " + m.getScore());
     }
 
 }
