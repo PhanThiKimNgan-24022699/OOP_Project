@@ -25,10 +25,8 @@ public class BombermanGame extends Application {
 
     private static final int HUD_HEIGHT = 36;
 
-    // Khoảng thời gian giữa hai lần di chuyển
     private static final long MOVE_INTERVAL = 180_000_000L;
 
-    // Thời điểm được phép di chuyển ô tiếp theo
     private long nextMoveTime = 0;
 
     @Override
@@ -37,7 +35,6 @@ public class BombermanGame extends Application {
         map = new Map();
         map.loadMap("/levels/level1.txt");
 
-        // Tạo Player tại vị trí ký tự 'p'
         player = new Player(
                 map.getPlayerCol(),
                 map.getPlayerRow()
@@ -51,7 +48,8 @@ public class BombermanGame extends Application {
                 map.getHeight()
         );
 
-        // Tạo Canvas có thêm khoảng trống dành cho HUD
+        map.setPlayer(player);
+
         Canvas canvas = new Canvas(
                 map.getWidth(),
                 map.getHeight() + HUD_HEIGHT
@@ -70,9 +68,7 @@ public class BombermanGame extends Application {
 
         scene.getRoot().requestFocus();
 
-        // Vòng lặp game
         AnimationTimer gameLoop = new AnimationTimer() {
-
 
             @Override
             public void handle(long now) {
@@ -81,22 +77,19 @@ public class BombermanGame extends Application {
 
                 map.update();
 
-                // Cập nhật High Score
                 HighScoreManager.updateHighScore(map.getScore());
 
                 renderGame(gc);
             }
-
         };
 
         gameLoop.start();
     }
 
-
     private void renderGame(GraphicsContext gc) {
 
-        // Vẽ thanh thông tin
         gc.setFill(Color.rgb(35, 35, 35));
+
         gc.fillRect(
                 0,
                 0,
@@ -105,30 +98,32 @@ public class BombermanGame extends Application {
         );
 
         gc.setFill(Color.WHITE);
-        gc.setFont(Font.font("Arial", 18));
+        gc.setFont(Font.font("Arial", 16));
 
-        // Điểm hiện tại
         gc.fillText(
                 "SCORE: " + map.getScore(),
                 12,
                 24
         );
 
-        // Điểm cao nhất
         gc.fillText(
                 "HIGH SCORE: " + HighScoreManager.getHighScore(),
                 180,
                 24
         );
 
-        // Màn chơi
         gc.fillText(
-                "LEVEL: " + map.getLevel(),
-                map.getWidth() - 110,
+                "HP: " + player.getHealth() + "/3",
+                440,
                 24
         );
 
-        // Vẽ bản đồ bên dưới thanh thông tin
+        gc.fillText(
+                "LEVEL: " + map.getLevel(),
+                map.getWidth() - 100,
+                24
+        );
+
         gc.save();
 
         gc.translate(0, HUD_HEIGHT);
@@ -136,12 +131,36 @@ public class BombermanGame extends Application {
         map.render(gc);
 
         gc.restore();
+
+        if (player.isDead()) {
+
+            gc.setFill(Color.rgb(0, 0, 0, 0.7));
+
+            gc.fillRect(
+                    0,
+                    HUD_HEIGHT,
+                    map.getWidth(),
+                    map.getHeight()
+            );
+
+            gc.setFill(Color.RED);
+            gc.setFont(Font.font("Arial", 42));
+
+            gc.fillText(
+                    "GAME OVER",
+                    map.getWidth() / 2.0 - 130,
+                    HUD_HEIGHT + map.getHeight() / 2.0
+            );
+        }
     }
 
-    // Thiết lập điều khiển bàn phím
     private void setupPlayerControls(Scene scene) {
 
         scene.setOnKeyPressed(event -> {
+
+            if (player.isDead()) {
+                return;
+            }
 
             KeyCode key = event.getCode();
 
@@ -155,7 +174,8 @@ public class BombermanGame extends Application {
 
                 movePlayerByKey(key);
 
-                nextMoveTime = System.nanoTime() + MOVE_INTERVAL;
+                nextMoveTime =
+                        System.nanoTime() + MOVE_INTERVAL;
             }
 
             else if (key == KeyCode.SPACE) {
@@ -177,7 +197,6 @@ public class BombermanGame extends Application {
             }
         });
 
-        // Khi thả phím
         scene.setOnKeyReleased(event -> {
 
             KeyCode key = event.getCode();
@@ -190,7 +209,6 @@ public class BombermanGame extends Application {
         });
     }
 
-    // Kiểm tra có phải phím di chuyển không
     private boolean isMovementKey(KeyCode key) {
 
         return key == KeyCode.UP
@@ -232,8 +250,12 @@ public class BombermanGame extends Application {
         }
     }
 
-    // Xử lý khi người chơi giữ phím di chuyển
     private void updateHeldMovement() {
+
+        if (player.isDead()) {
+            heldMovementKey = null;
+            return;
+        }
 
         if (heldMovementKey == null) {
             return;
