@@ -9,57 +9,61 @@ public class Player extends PlayerObj {
 
     private static final int MOVE_DISTANCE = GameObj.TILE_SIZE;
 
-    // Các đối tượng trong game
     private List<GameObj> worldObjects;
 
-    // Kích thước bản đồ
     private double worldWidth;
     private double worldHeight;
 
+    private int health = 3;
+
+    private static final long INVULNERABLE_TIME =
+            1_000_000_000L;
+
+    private long lastDamageTime = 0;
+
     public Player(int col, int row) {
         super(col, row, 1);
+
         color = Color.ORANGE;
     }
 
-    // Nhận danh sách đối tượng và kích thước bản đồ
-    public void setWorld(List<GameObj> objects,
-                         double width,
-                         double height) {
-
+    public void setWorld(
+            List<GameObj> objects,
+            double width,
+            double height
+    ) {
         this.worldObjects = objects;
         this.worldWidth = width;
         this.worldHeight = height;
     }
 
-    // Di chuyển đúng một ô theo hướng được nhấn.
     public void moveOneTile(Direction newDirection) {
 
-        if (newDirection == null) {
+        if (newDirection == null || isDead()) {
             return;
         }
 
-        // Cập nhật hướng nhìn của nhân vật.
         direction = newDirection;
 
-        double nextX = x + newDirection.getDx() * MOVE_DISTANCE;
-        double nextY = y + newDirection.getDy() * MOVE_DISTANCE;
+        double nextX =
+                x + newDirection.getDx() * MOVE_DISTANCE;
 
-        // Kiểm tra giới hạn bản đồ.
+        double nextY =
+                y + newDirection.getDy() * MOVE_DISTANCE;
+
         if (nextX < 0
                 || nextY < 0
-                || nextX + GameObj.TILE_SIZE > worldWidth
-                || nextY + GameObj.TILE_SIZE > worldHeight) {
+                || nextX + TILE_SIZE > worldWidth
+                || nextY + TILE_SIZE > worldHeight) {
             return;
         }
 
-        // Chỉ di chuyển nếu vị trí mới không bị vật cản
         if (canMoveTo(nextX, nextY)) {
             x = nextX;
             y = nextY;
         }
     }
 
-    // Kiểm tra vị trí tiếp theo có va chạm vật cản không
     private boolean canMoveTo(double nextX, double nextY) {
 
         if (worldObjects == null) {
@@ -69,9 +73,9 @@ public class Player extends PlayerObj {
         double inset = 5;
 
         double left = nextX + inset;
-        double right = nextX + GameObj.TILE_SIZE - inset;
+        double right = nextX + TILE_SIZE - inset;
         double top = nextY + inset;
-        double bottom = nextY + GameObj.TILE_SIZE - inset;
+        double bottom = nextY + TILE_SIZE - inset;
 
         for (GameObj obj : worldObjects) {
 
@@ -79,24 +83,22 @@ public class Player extends PlayerObj {
                 continue;
             }
 
-            // Kiểm tra va chạm với bom.
             if (obj instanceof Bomb) {
 
-                // Nếu Player đang đứng trong quả bom thì được phép rời đi.
                 boolean currentlyOverlapping =
-                        x + inset < obj.x + GameObj.TILE_SIZE
-                                && x + GameObj.TILE_SIZE - inset > obj.x
-                                && y + inset < obj.y + GameObj.TILE_SIZE
-                                && y + GameObj.TILE_SIZE - inset > obj.y;
+                        x + inset < obj.x + TILE_SIZE
+                                && x + TILE_SIZE - inset > obj.x
+                                && y + inset < obj.y + TILE_SIZE
+                                && y + TILE_SIZE - inset > obj.y;
 
                 if (currentlyOverlapping) {
                     continue;
                 }
 
                 boolean hitBomb =
-                        left < obj.x + GameObj.TILE_SIZE
+                        left < obj.x + TILE_SIZE
                                 && right > obj.x
-                                && top < obj.y + GameObj.TILE_SIZE
+                                && top < obj.y + TILE_SIZE
                                 && bottom > obj.y;
 
                 if (hitBomb) {
@@ -104,20 +106,14 @@ public class Player extends PlayerObj {
                 }
             }
 
-            // Kiểm tra va chạm với tường và gạch.
             if (obj instanceof StaticObj
                     && !((StaticObj) obj).isPassable()) {
 
-                double objLeft = obj.x;
-                double objRight = obj.x + GameObj.TILE_SIZE;
-                double objTop = obj.y;
-                double objBottom = obj.y + GameObj.TILE_SIZE;
-
                 boolean collision =
-                        left < objRight
-                                && right > objLeft
-                                && top < objBottom
-                                && bottom > objTop;
+                        left < obj.x + TILE_SIZE
+                                && right > obj.x
+                                && top < obj.y + TILE_SIZE
+                                && bottom > obj.y;
 
                 if (collision) {
                     return false;
@@ -128,28 +124,68 @@ public class Player extends PlayerObj {
         return true;
     }
 
-    // Không cần di chuyển liên tục trong game loop nữa.
+    public void takeDamage() {
+
+        if (isDead()) {
+            return;
+        }
+
+        long now = System.nanoTime();
+
+        if (now - lastDamageTime < INVULNERABLE_TIME) {
+            return;
+        }
+
+        health--;
+
+        lastDamageTime = now;
+
+        System.out.println("Player mất máu! Máu còn lại: " + health);
+
+        if (health <= 0) {
+            System.out.println("PLAYER GAME OVER!");
+        }
+    }
+
+    public int getHealth() {
+        return health;
+    }
+
+    public boolean isDead() {
+        return health <= 0;
+    }
+
     @Override
     public void move() {
-        // Player chỉ di chuyển khi người chơi nhấn phím.
     }
 
     @Override
     public void update() {
-        // Không xử lý di chuyển liên tục tại đây.
     }
 
-    // Vẽ nhân vật.
     @Override
     public void render(GraphicsContext gc) {
+
+        if (isDead()) {
+            return;
+        }
+
+        boolean invulnerable =
+                System.nanoTime() - lastDamageTime
+                        < INVULNERABLE_TIME;
+
+        if (invulnerable
+                && (System.currentTimeMillis() / 100) % 2 == 0) {
+            return;
+        }
 
         gc.setFill(Color.ORANGE);
 
         gc.fillOval(
                 x + 4,
                 y + 4,
-                GameObj.TILE_SIZE - 8,
-                GameObj.TILE_SIZE - 8
+                TILE_SIZE - 8,
+                TILE_SIZE - 8
         );
 
         gc.setFill(Color.BLACK);
