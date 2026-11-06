@@ -18,6 +18,8 @@ public class BombermanGame extends Application {
 
     private Map map;
     private Player player;
+    private int currentLevel = 1;
+    private static final int MAX_LEVEL = 3;
 
     private final Set<KeyCode> pressedKeys = new HashSet<>();
 
@@ -33,20 +35,8 @@ public class BombermanGame extends Application {
     public void start(Stage stage) {
 
         map = new Map();
-        map.loadMap("/levels/level1.txt");
+        startLevel(currentLevel);
 
-        player = new Player(
-                map.getPlayerCol(),
-                map.getPlayerRow()
-        );
-
-        map.addObject(player);
-
-        player.setWorld(
-                map.getObjects(),
-                map.getWidth(),
-                map.getHeight()
-        );
 
         map.setPlayer(player);
 
@@ -76,6 +66,7 @@ public class BombermanGame extends Application {
                 updateHeldMovement();
 
                 map.update();
+                checkLevelComplete();
 
                 HighScoreManager.updateHighScore(map.getScore());
 
@@ -84,6 +75,24 @@ public class BombermanGame extends Application {
         };
 
         gameLoop.start();
+    }
+    private void startLevel(int level) {
+        map.loadMap("/levels/level" + level + ".txt");
+        player = new Player(map.getPlayerCol(), map.getPlayerRow());
+        map.addObject(player);
+        player.setWorld(map.getObjects(), map.getWidth(), map.getHeight());
+        player.setMap(map);
+    }
+    private void checkLevelComplete() {
+        StaticObj tile = map.getTile(player.getCol(), player.getRow());
+        if (tile instanceof Portal && map.isPortalOpen()) {
+            currentLevel++;
+            if (currentLevel > MAX_LEVEL) {
+                System.out.println("Thang game!");
+            } else {
+                startLevel(currentLevel);
+            }
+        }
     }
 
     private void renderGame(GraphicsContext gc) {

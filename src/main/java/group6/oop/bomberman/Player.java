@@ -10,6 +10,7 @@ public class Player extends PlayerObj {
     private static final int MOVE_DISTANCE = GameObj.TILE_SIZE;
 
     private List<GameObj> worldObjects;
+    private Map map;
 
     private double worldWidth;
     private double worldHeight;
@@ -35,6 +36,9 @@ public class Player extends PlayerObj {
         this.worldObjects = objects;
         this.worldWidth = width;
         this.worldHeight = height;
+    }
+    public void setMap(Map map) {
+        this.map = map;
     }
 
     public void moveOneTile(Direction newDirection) {
@@ -65,7 +69,9 @@ public class Player extends PlayerObj {
     }
 
     private boolean canMoveTo(double nextX, double nextY) {
-
+        if (map != null && !map.canMoveTo(nextX, nextY)) {
+            return false;
+        }
         if (worldObjects == null) {
             return true;
         }
@@ -106,19 +112,7 @@ public class Player extends PlayerObj {
                 }
             }
 
-            if (obj instanceof StaticObj
-                    && !((StaticObj) obj).isPassable()) {
 
-                boolean collision =
-                        left < obj.x + TILE_SIZE
-                                && right > obj.x
-                                && top < obj.y + TILE_SIZE
-                                && bottom > obj.y;
-
-                if (collision) {
-                    return false;
-                }
-            }
         }
 
         return true;
