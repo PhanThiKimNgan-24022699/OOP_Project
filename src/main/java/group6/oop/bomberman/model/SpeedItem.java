@@ -1,4 +1,4 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.model;
 
 import javafx.scene.paint.Color;
 

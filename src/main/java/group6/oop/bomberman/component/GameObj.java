@@ -1,4 +1,4 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.component;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
@@ -34,6 +34,13 @@ public abstract class GameObj {
     }
     public int getCol() { return (int) ((x + TILE_SIZE / 2.0) / TILE_SIZE); }
     public int getRow() { return (int) ((y + TILE_SIZE / 2.0) / TILE_SIZE); }
+    public double getX() {
+        return x;
+    }
+
+    public double getY() {
+        return y;
+    }
     public boolean isRemoved() { return removed; }
     public void remove() { removed = true; }
 }

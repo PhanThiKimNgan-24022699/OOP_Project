@@ -1,15 +1,28 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.UI;
 
+import group6.oop.bomberman.component.Direction;
+import group6.oop.bomberman.component.StaticObj;
+import group6.oop.bomberman.model.Bomb;
+import group6.oop.bomberman.model.Player;
+import group6.oop.bomberman.model.Portal;
+import group6.oop.bomberman.module.map.Map;
+import group6.oop.bomberman.util.HighScoreManager;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
-import javafx.scene.Group;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import javafx.geometry.Insets;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -18,6 +31,11 @@ public class BombermanGame extends Application {
 
     private Map map;
     private Player player;
+    private int currentLevel = 1;
+    private Stage stage;
+    private AnimationTimer gameLoop;
+    private boolean paused = false;
+    private static final int MAX_LEVEL = 3;
 
     private final Set<KeyCode> pressedKeys = new HashSet<>();
 
@@ -31,59 +49,96 @@ public class BombermanGame extends Application {
 
     @Override
     public void start(Stage stage) {
+        this.stage = stage;
+        stage.setTitle("Bomberman");
+        stage.setResizable(false);
+        showMenu();
+        stage.show();
+    }
 
+    private void showMenu() {
+        Label title = new Label("BOMBERMAN");
+        title.setFont(Font.font("Arial", 48));
+        title.setTextFill(Color.WHITE);
+
+        Button startButton = new Button("Start");
+        startButton.setFont(Font.font("Arial", 20));
+        startButton.setPrefWidth(160);
+        startButton.setOnAction(e -> startGame());
+
+        VBox menu = new VBox(30, title, startButton);
+        menu.setAlignment(Pos.CENTER);
+        menu.setStyle("-fx-background-color: #232323;");
+
+        Scene menuScene = new Scene(menu, 992, 452);
+        stage.setScene(menuScene);
+    }
+    private void startGame() {
+        currentLevel = 1;
+        paused = false;
         map = new Map();
-        map.loadMap("/levels/level1.txt");
+        startLevel(currentLevel);
 
-        player = new Player(
-                map.getPlayerCol(),
-                map.getPlayerRow()
-        );
-
-        map.addObject(player);
-
-        player.setWorld(
-                map.getObjects(),
-                map.getWidth(),
-                map.getHeight()
-        );
-
-        map.setPlayer(player);
-
-        Canvas canvas = new Canvas(
-                map.getWidth(),
-                map.getHeight() + HUD_HEIGHT
-        );
-
+        Canvas canvas = new Canvas(map.getWidth(), map.getHeight() + HUD_HEIGHT);
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        Scene scene = new Scene(new Group(canvas));
+        Button pauseButton = new Button("Pause");
+        pauseButton.setFocusTraversable(false);
+        pauseButton.setOnAction(e -> {
+            paused = !paused;
+            if (paused) {
+                pauseButton.setText("Resume");
+            } else {
+                pauseButton.setText("Pause");
+            }
+        });
 
+        HBox topBar = new HBox(pauseButton);
+        topBar.setPadding(new Insets(5));
+        topBar.setStyle("-fx-background-color: #232323;");
+
+        BorderPane root = new BorderPane();
+        root.setTop(topBar);
+        root.setCenter(canvas);
+
+        Scene scene = new Scene(root);
         setupPlayerControls(scene);
-
-        stage.setTitle("Bomberman");
         stage.setScene(scene);
-        stage.setResizable(false);
-        stage.show();
+        stage.sizeToScene();
+        root.requestFocus();
 
-        scene.getRoot().requestFocus();
-
-        AnimationTimer gameLoop = new AnimationTimer() {
-
+        gameLoop = new AnimationTimer() {
             @Override
             public void handle(long now) {
-
-                updateHeldMovement();
-
-                map.update();
-
-                HighScoreManager.updateHighScore(map.getScore());
-
+                if (!paused) {
+                    updateHeldMovement();
+                    map.update();
+                    checkLevelComplete();
+                    HighScoreManager.updateHighScore(map.getScore());
+                }
                 renderGame(gc);
             }
         };
-
         gameLoop.start();
+    }
+    private void startLevel(int level) {
+        map.loadMap("/levels/level" + level + ".txt");
+        player = new Player(map.getPlayerCol(), map.getPlayerRow());
+        map.addObject(player);
+        player.setWorld(map.getObjects(), map.getWidth(), map.getHeight());
+        player.setMap(map);
+        map.setPlayer(player);
+    }
+    private void checkLevelComplete() {
+        StaticObj tile = map.getTile(player.getCol(), player.getRow());
+        if (tile instanceof Portal && map.isPortalOpen()) {
+            currentLevel++;
+            if (currentLevel > MAX_LEVEL) {
+                System.out.println("Thang game!");
+            } else {
+                startLevel(currentLevel);
+            }
+        }
     }
 
     private void renderGame(GraphicsContext gc) {
@@ -152,6 +207,13 @@ public class BombermanGame extends Application {
                     HUD_HEIGHT + map.getHeight() / 2.0
             );
         }
+        if (paused) {
+            gc.setFill(Color.rgb(0, 0, 0, 0.5));
+            gc.fillRect(0, HUD_HEIGHT, map.getWidth(), map.getHeight());
+            gc.setFill(Color.WHITE);
+            gc.setFont(Font.font("Arial", 42));
+            gc.fillText("PAUSED", map.getWidth() / 2.0 - 80, HUD_HEIGHT + map.getHeight() / 2.0);
+        }
     }
 
     private void setupPlayerControls(Scene scene) {
@@ -159,6 +221,9 @@ public class BombermanGame extends Application {
         scene.setOnKeyPressed(event -> {
 
             if (player.isDead()) {
+                return;
+            }
+            if (paused) {
                 return;
             }
 

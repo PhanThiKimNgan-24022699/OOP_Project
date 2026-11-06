@@ -1,22 +1,21 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.model;
 
+import group6.oop.bomberman.module.map.Map;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
-public class Balloom extends Bot {
+public class Bot extends Enemy {
 
-    public Balloom(int col, int row, Map map) {
-        super(col, row, map);
+    public Bot(int col, int row, Map map) {
+        super(col, row, map, 550_000_000L);
 
-        this.moveInterval = 800_000_000L;
-        this.nextMoveTime = System.nanoTime() + moveInterval;
+        color = Color.DARKRED;
     }
 
     @Override
     public void render(GraphicsContext gc) {
 
-        gc.setFill(Color.CRIMSON);
-
+        gc.setFill(Color.DARKRED);
         gc.fillOval(
                 x + 3,
                 y + 3,
@@ -33,4 +32,3 @@ public class Balloom extends Bot {
         gc.fillOval(x + 21, y + 11, 3, 3);
     }
 }
-

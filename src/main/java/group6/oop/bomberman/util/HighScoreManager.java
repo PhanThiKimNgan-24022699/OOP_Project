@@ -1,4 +1,4 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.util;
 
 import java.util.prefs.Preferences;
 import java.util.prefs.BackingStoreException;
@@ -13,6 +13,7 @@ public class HighScoreManager {
     // Lấy High Score đã lưu
     public static int getHighScore() {
         return preferences.getInt(HIGH_SCORE_KEY, 0);
+
     }
 
     // Cập nhật High Score nếu điểm hiện tại cao hơn

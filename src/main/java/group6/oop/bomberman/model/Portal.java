@@ -1,5 +1,6 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.model;
 
+import group6.oop.bomberman.component.StaticObj;
 import javafx.scene.paint.Color;
 public class Portal extends StaticObj {
     public Portal(int col, int row) {
