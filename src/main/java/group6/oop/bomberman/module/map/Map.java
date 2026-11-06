@@ -1,5 +1,8 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.module.map;
 
+import group6.oop.bomberman.component.GameObj;
+import group6.oop.bomberman.component.StaticObj;
+import group6.oop.bomberman.model.*;
 import javafx.scene.canvas.GraphicsContext;
 
 import java.io.InputStream;

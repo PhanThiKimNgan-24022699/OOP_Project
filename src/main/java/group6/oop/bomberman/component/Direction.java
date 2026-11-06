@@ -1,4 +1,4 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.component;
 
 public enum Direction {
     UP(0, -1),

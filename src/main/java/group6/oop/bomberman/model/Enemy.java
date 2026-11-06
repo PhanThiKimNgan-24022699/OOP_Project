@@ -1,6 +1,9 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.model;
 
-import javafx.scene.paint.Color;
+import group6.oop.bomberman.component.Direction;
+import group6.oop.bomberman.component.GameObj;
+import group6.oop.bomberman.component.StaticObj;
+import group6.oop.bomberman.module.map.Map;
 
 import java.util.ArrayList;
 import java.util.Collections;
