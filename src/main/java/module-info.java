@@ -1,8 +1,8 @@
 module group6.oop.bomberman {
     requires javafx.controls;
     requires javafx.fxml;
+    requires java.prefs;
 
-
-    opens group6.oop.bomberman to javafx.fxml;
     exports group6.oop.bomberman;
+    opens group6.oop.bomberman to javafx.fxml;
 }

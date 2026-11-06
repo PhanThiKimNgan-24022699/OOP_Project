@@ -12,9 +12,12 @@ public class Map {
     private int playerCol, playerRow;
     private ArrayList<GameObj> objects = new ArrayList<>();
     private int score = 0;
+    private Player player;
+    public boolean isPortalOpen() {
+        return true;
+    }
     public void loadMap(String path) {
         objects.clear();
-        score = 0;
         InputStream file = Map.class.getResourceAsStream(path);
         if (file == null) {
             System.out.println("Khong tim thay file ban do: " + path);
@@ -174,6 +177,13 @@ public class Map {
 
     public int getLevel() {
         return level;
+    }
+    public void setPlayer(Player p) {
+        player = p;
+    }
+
+    public Player getPlayer() {
+        return player;
     }
     public static void main(String[] args) {
         Map m = new Map();
