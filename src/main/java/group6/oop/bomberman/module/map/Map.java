@@ -17,6 +17,11 @@ public class Map {
     private int score = 0;
     private Player player;
     public boolean isPortalOpen() {
+        for (GameObj obj : objects) {
+            if (obj instanceof Bot && !obj.isRemoved()) {
+                return false;
+            }
+        }
         return true;
     }
     public void loadMap(String path) {
@@ -73,6 +78,12 @@ public class Map {
                     playerCol = c;
                     playerRow = r;
                     tiles[r][c] = new Grass(c, r);
+                } else if (ch == '1') {
+                    tiles[r][c] = new Grass(c, r);
+                    objects.add(new Balloom(c, r, this));
+                } else if (ch == '2') {
+                    tiles[r][c] = new Grass(c, r);
+                    //objects.add(new Oneal(c, r));
                 } else {
                     tiles[r][c] = new Grass(c, r);
                 }
