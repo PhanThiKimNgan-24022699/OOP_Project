@@ -1,0 +1,91 @@
+package group6.oop.bomberman;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class Leaderboard {
+    private static final String FILE_NAME = "scores.txt";
+    private static final int MAX_ENTRIES = 10;
+    private ArrayList<ScoreEntry> entries = new ArrayList<>();
+
+    public void load() {
+        entries.clear();
+        File file = new File(FILE_NAME);
+        if (!file.exists()) {
+            return;
+        }
+        try {
+            Scanner sc = new Scanner(file);
+            while (sc.hasNext()) {
+                String name = sc.next();
+                if (!sc.hasNextInt()) break;
+                int score = sc.nextInt();
+                if (!sc.hasNextInt()) break;
+                int level = sc.nextInt();
+                entries.add(new ScoreEntry(name, score, level));
+            }
+            sc.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Khong doc duoc file diem");
+        }
+    }
+
+    public void save() {
+        try {
+            PrintWriter writer = new PrintWriter(FILE_NAME);
+            for (ScoreEntry e : entries) {
+                writer.println(e.getName() + " " + e.getScore() + " " + e.getLevel());
+            }
+            writer.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Khong ghi duoc file diem");
+        }
+    }
+
+    public void addScore(String name, int score, int level) {
+        if (name == null || name.trim().isEmpty()) {
+            name = "NoName";
+        }
+        name = name.trim().replace(" ", "_");
+
+        load();
+        entries.add(new ScoreEntry(name, score, level));
+        sortDescending();
+        while (entries.size() > MAX_ENTRIES) {
+            entries.remove(entries.size() - 1);
+        }
+        save();
+    }
+
+    private void sortDescending() {
+        for (int i = 0; i < entries.size() - 1; i++) {
+            for (int j = 0; j < entries.size() - 1 - i; j++) {
+                if (entries.get(j).getScore() < entries.get(j + 1).getScore()) {
+                    ScoreEntry tmp = entries.get(j);
+                    entries.set(j, entries.get(j + 1));
+                    entries.set(j + 1, tmp);
+                }
+            }
+        }
+    }
+
+    public String toText() {
+        String text = "";
+        for (int i = 0; i < entries.size(); i++) {
+            ScoreEntry e = entries.get(i);
+            text += (i + 1) + ". " + e.getName() + " - " + e.getScore() + " diem (man " + e.getLevel() + ")\n";
+        }
+        return text;
+    }
+
+    public static void main(String[] args) {
+        Leaderboard lb = new Leaderboard();
+        lb.addScore("Player1", 120, 3);
+        lb.addScore("Player2", 90, 2);
+        lb.addScore("Player3", 200, 3);
+        System.out.println(lb.toText());
+    }
+}
