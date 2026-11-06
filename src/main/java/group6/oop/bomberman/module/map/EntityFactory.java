@@ -1,4 +1,10 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.module.map;
+
+import group6.oop.bomberman.component.GameObj;
+import group6.oop.bomberman.model.Brick;
+import group6.oop.bomberman.model.Player;
+import group6.oop.bomberman.model.Portal;
+import group6.oop.bomberman.model.Wall;
 
 public class EntityFactory {
 

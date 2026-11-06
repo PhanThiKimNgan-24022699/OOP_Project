@@ -1,4 +1,4 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.util;
 
 import java.util.prefs.Preferences;
 import java.util.prefs.BackingStoreException;

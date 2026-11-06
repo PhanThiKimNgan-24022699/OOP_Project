@@ -1,4 +1,4 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.util;
 
 public class ScoreEntry {
     private String name;

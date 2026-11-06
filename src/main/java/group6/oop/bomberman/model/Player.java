@@ -1,5 +1,8 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.model;
 
+import group6.oop.bomberman.component.Direction;
+import group6.oop.bomberman.component.GameObj;
+import group6.oop.bomberman.module.map.Map;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
@@ -92,20 +95,20 @@ public class Player extends PlayerObj {
             if (obj instanceof Bomb) {
 
                 boolean currentlyOverlapping =
-                        x + inset < obj.x + TILE_SIZE
-                                && x + TILE_SIZE - inset > obj.x
-                                && y + inset < obj.y + TILE_SIZE
-                                && y + TILE_SIZE - inset > obj.y;
+                        x + inset < obj.getX() + TILE_SIZE
+                                && x + TILE_SIZE - inset > obj.getX()
+                                && y + inset < obj.getY() + TILE_SIZE
+                                && y + TILE_SIZE - inset > obj.getY();
 
                 if (currentlyOverlapping) {
                     continue;
                 }
 
                 boolean hitBomb =
-                        left < obj.x + TILE_SIZE
-                                && right > obj.x
-                                && top < obj.y + TILE_SIZE
-                                && bottom > obj.y;
+                        left < obj.getX() + TILE_SIZE
+                                && right > obj.getX()
+                                && top < obj.getY() + TILE_SIZE
+                                && bottom > obj.getY();
 
                 if (hitBomb) {
                     return false;

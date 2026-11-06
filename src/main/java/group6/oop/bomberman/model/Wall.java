@@ -1,5 +1,6 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.model;
 
+import group6.oop.bomberman.component.StaticObj;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 

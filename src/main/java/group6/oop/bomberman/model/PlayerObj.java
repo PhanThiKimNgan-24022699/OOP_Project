@@ -1,4 +1,7 @@
-package group6.oop.bomberman;
+package group6.oop.bomberman.model;
+
+import group6.oop.bomberman.component.Direction;
+import group6.oop.bomberman.component.GameObj;
 
 public abstract class PlayerObj extends GameObj {
 
