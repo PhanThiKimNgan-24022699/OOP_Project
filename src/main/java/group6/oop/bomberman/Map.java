@@ -51,6 +51,18 @@ public class Map {
                     Brick b = new Brick(c, r);
                     b.setHidden(new Portal(c, r));
                     tiles[r][c] = b;
+                } else if (ch == 's') {
+                    Brick b = new Brick(c, r);
+                    b.setHidden(new SpeedItem(c, r));
+                    tiles[r][c] = b;
+                } else if (ch == 'f') {
+                    Brick b = new Brick(c, r);
+                    b.setHidden(new FlameItem(c, r));
+                    tiles[r][c] = b;
+                } else if (ch == 'b') {
+                    Brick b = new Brick(c, r);
+                    b.setHidden(new BombItem(c, r));
+                    tiles[r][c] = b;
                 } else if (ch == 'p') {
                     playerCol = c;
                     playerRow = r;
@@ -179,6 +191,8 @@ public class Map {
         m.destroyBrick(3, 3);
         System.out.println("O (3,3) sau khi pha: " + m.tiles[3][3].getClass().getSimpleName());
         System.out.println("Diem: " + m.getScore());
+        m.destroyBrick(6, 1);
+        System.out.println("O (6,1) sau khi pha: " + m.tiles[1][6].getClass().getSimpleName());
     }
 
 }
