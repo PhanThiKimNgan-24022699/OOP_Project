@@ -16,13 +16,18 @@ public class Map {
     private ArrayList<GameObj> objects = new ArrayList<>();
     private int score = 0;
     private Player player;
-    public boolean isPortalOpen() {
+    public int countEnemies() {
+        int dem = 0;
         for (GameObj obj : objects) {
-            if (obj instanceof Bot && !obj.isRemoved()) {
-                return false;
+            if (obj instanceof Enemy && !obj.isRemoved()) {
+                dem++;
             }
         }
-        return true;
+        return dem;
+    }
+
+    public boolean isPortalOpen() {
+        return countEnemies() == 0;
     }
     public void loadMap(String path) {
         objects.clear();
@@ -149,6 +154,7 @@ public class Map {
                     if (flame.markHit(enemy)) {
                         enemy.takeDamage();
                         if (enemy.isRemoved()) {
+                            score += 100;
                             System.out.println(
                                     enemy.getClass().getSimpleName()
                                             + " đã bị tiêu diệt!"
