@@ -10,12 +10,14 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Map {
+    private Portal portal;
     private int level, rows, cols;
     private StaticObj[][] tiles;
     private int playerCol, playerRow;
     private ArrayList<GameObj> objects = new ArrayList<>();
     private int score = 0;
     private Player player;
+
     public int countEnemies() {
         int dem = 0;
         for (GameObj obj : objects) {
@@ -29,8 +31,10 @@ public class Map {
     public boolean isPortalOpen() {
         return countEnemies() == 0;
     }
+
     public void loadMap(String path) {
         objects.clear();
+        portal = null;
         InputStream file = Map.class.getResourceAsStream(path);
         if (file == null) {
             System.out.println("Khong tim thay file ban do: " + path);
@@ -65,7 +69,8 @@ public class Map {
                     tiles[r][c] = new Brick(c, r);
                 } else if (ch == 'x') {
                     Brick b = new Brick(c, r);
-                    b.setHidden(new Portal(c, r));
+                    portal = new Portal(c, r);
+                    b.setHidden(portal);
                     tiles[r][c] = b;
                 } else if (ch == 's') {
                     Brick b = new Brick(c, r);
@@ -96,9 +101,11 @@ public class Map {
         }
         sc.close();
     }
+
     public int getWidth() {
         return cols * GameObj.TILE_SIZE;
     }
+
     public int getHeight() {
         return rows * GameObj.TILE_SIZE;
     }
@@ -121,6 +128,9 @@ public class Map {
             if (objects.get(i).isRemoved()) {
                 objects.remove(i);
             }
+        }
+        if (portal != null) {
+            portal.setOpen(isPortalOpen());
         }
     }
 
@@ -192,6 +202,7 @@ public class Map {
             obj.render(gc);
         }
     }
+
     public boolean isBlocked(int c, int r) {
         if (r < 0 || r >= rows || c < 0 || c >= cols) {
             return true;
@@ -202,6 +213,7 @@ public class Map {
             return true;
         }
     }
+
     public boolean canMoveTo(double x, double y) {
         int size = GameObj.TILE_SIZE;
 
@@ -224,6 +236,7 @@ public class Map {
         }
         return true;
     }
+
     public void destroyBrick(int c, int r) {
         if (tiles[r][c] instanceof Brick) {
             score += 10;
@@ -235,6 +248,7 @@ public class Map {
             }
         }
     }
+
     public int getPlayerCol() {
         return playerCol;
     }
@@ -242,6 +256,7 @@ public class Map {
     public int getPlayerRow() {
         return playerRow;
     }
+
     public void addObject(GameObj obj) {
         objects.add(obj);
     }
@@ -264,6 +279,7 @@ public class Map {
     public int getLevel() {
         return level;
     }
+
     public void setPlayer(Player p) {
         player = p;
     }
@@ -271,6 +287,7 @@ public class Map {
     public Player getPlayer() {
         return player;
     }
+
     public static void main(String[] args) {
         Map m = new Map();
         m.loadMap("/levels/level1.txt");
