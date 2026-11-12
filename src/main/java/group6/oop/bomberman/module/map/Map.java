@@ -97,15 +97,81 @@ public class Map {
     public int getHeight() {
         return rows * GameObj.TILE_SIZE;
     }
+
     public void update() {
+
+        // Cập nhật các đối tượng
         ArrayList<GameObj> banSao = new ArrayList<>(objects);
+
         for (GameObj obj : banSao) {
-            obj.update();
+            if (!obj.isRemoved()) {
+                obj.update();
+            }
         }
+        handleFlameCollisions();
+
+        handleEnemyCollisions();
 
         for (int i = objects.size() - 1; i >= 0; i--) {
             if (objects.get(i).isRemoved()) {
                 objects.remove(i);
+            }
+        }
+    }
+
+
+    private void handleFlameCollisions() {
+        if (player == null || player.isDead()) {
+            return;
+        }
+
+        for (GameObj obj : new ArrayList<>(objects)) {
+            if (!(obj instanceof Flame) || obj.isRemoved()) {
+                continue;
+            }
+
+            Flame flame = (Flame) obj;
+
+            if (flame.collidesWith(player)) {
+                if (flame.markHit(player)) {
+                    player.takeDamage();
+                }
+            }
+
+            for (GameObj target : new ArrayList<>(objects)) {
+                if (!(target instanceof Enemy) || target.isRemoved()) {
+                    continue;
+                }
+
+                Enemy enemy = (Enemy) target;
+
+                if (flame.collidesWith(enemy)) {
+                    if (flame.markHit(enemy)) {
+                        enemy.takeDamage();
+                        if (enemy.isRemoved()) {
+                            System.out.println(
+                                    enemy.getClass().getSimpleName()
+                                            + " đã bị tiêu diệt!"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void handleEnemyCollisions() {
+        if (player == null || player.isDead()) {
+            return;
+        }
+        for (GameObj obj : new ArrayList<>(objects)) {
+
+            if (!(obj instanceof Enemy) || obj.isRemoved()) {
+                continue;
+            }
+            Enemy enemy = (Enemy) obj;
+            if (enemy.collidesWith(player)) {
+                player.takeDamage();
             }
         }
     }
