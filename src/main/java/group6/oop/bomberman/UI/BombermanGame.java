@@ -172,7 +172,11 @@ public class BombermanGame extends Application {
                 440,
                 24
         );
-
+        gc.fillText(
+                "ENEMY: " + map.countEnemies(),
+                600,
+                24
+        );
         gc.fillText(
                 "LEVEL: " + map.getLevel(),
                 map.getWidth() - 100,
