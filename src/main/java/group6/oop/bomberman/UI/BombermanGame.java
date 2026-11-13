@@ -12,6 +12,7 @@ import javafx.animation.AnimationTimer;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -23,6 +24,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 import java.util.HashSet;
@@ -52,7 +54,7 @@ public class BombermanGame extends Application {
     public void start(Stage stage) {
         this.stage = stage;
         stage.setTitle("Bomberman");
-        stage.setResizable(false);
+        stage.setFullScreenExitHint("");
         showMenu();
         stage.show();
     }
@@ -62,26 +64,40 @@ public class BombermanGame extends Application {
         title.setFont(Font.font("Arial", 48));
         title.setTextFill(Color.WHITE);
 
-        Button startButton = new Button("Start");
-        startButton.setFont(Font.font("Arial", 20));
-        startButton.setPrefWidth(160);
-        startButton.setOnAction(e -> startGame());
+        Label chonMan = new Label("Chọn màn");
+        chonMan.setFont(Font.font("Arial", 20));
+        chonMan.setTextFill(Color.LIGHTGRAY);
 
-        VBox menu = new VBox(30, title, startButton);
+        HBox levelButtons = new HBox(15);
+        levelButtons.setAlignment(Pos.CENTER);
+        for (int i = 1; i <= MAX_LEVEL; i++) {
+            int level = i;
+            Button b = new Button("Màn " + i);
+            b.setFont(Font.font("Arial", 18));
+            b.setPrefWidth(100);
+            b.setOnAction(e -> startGame(level));
+            levelButtons.getChildren().add(b);
+        }
+
+        VBox menu = new VBox(30, title, chonMan, levelButtons);
         menu.setAlignment(Pos.CENTER);
         menu.setStyle("-fx-background-color: #232323;");
 
-        Scene menuScene = new Scene(menu, 992, 452);
-        stage.setScene(menuScene);
+        stage.setScene(new Scene(menu));
+        stage.setFullScreen(true);
     }
-    private void startGame() {
+    private void startGame(int level) {
+        if (gameLoop != null) {
+            gameLoop.stop();
+        }
         SoundManager.getInstance().playMusic();
-        currentLevel = 1;
+        currentLevel = level;
         paused = false;
         map = new Map();
         startLevel(currentLevel);
 
-        Canvas canvas = new Canvas(map.getWidth(), map.getHeight() + HUD_HEIGHT);
+        Rectangle2D screen = Screen.getPrimary().getBounds();
+        Canvas canvas = new Canvas(screen.getWidth(), screen.getHeight() - 40);
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
         Button pauseButton = new Button("Pause");
@@ -97,7 +113,15 @@ public class BombermanGame extends Application {
             }
         });
 
-        HBox topBar = new HBox(pauseButton);
+        Button menuButton = new Button("Menu");
+        menuButton.setFocusTraversable(false);
+        menuButton.setOnAction(e -> {
+            gameLoop.stop();
+            SoundManager.getInstance().stopMusic();
+            showMenu();
+        });
+
+        HBox topBar = new HBox(10, pauseButton, menuButton);
         topBar.setPadding(new Insets(5));
         topBar.setStyle("-fx-background-color: #232323;");
 
@@ -108,7 +132,7 @@ public class BombermanGame extends Application {
         Scene scene = new Scene(root);
         setupPlayerControls(scene);
         stage.setScene(scene);
-        stage.sizeToScene();
+        stage.setFullScreen(true);
         root.requestFocus();
 
         gameLoop = new AnimationTimer() {
@@ -147,7 +171,20 @@ public class BombermanGame extends Application {
     }
 
     private void renderGame(GraphicsContext gc) {
+        double canvasW = gc.getCanvas().getWidth();
+        double canvasH = gc.getCanvas().getHeight();
+        gc.setFill(Color.rgb(35, 35, 35));
+        gc.fillRect(0, 0, canvasW, canvasH);
 
+        double gameW = map.getWidth();
+        double gameH = map.getHeight() + HUD_HEIGHT;
+        double scale = Math.min(canvasW / gameW, canvasH / gameH);
+        double offsetX = (canvasW - gameW * scale) / 2;
+        double offsetY = (canvasH - gameH * scale) / 2;
+
+        gc.save();
+        gc.translate(offsetX, offsetY);
+        gc.scale(scale, scale);
         gc.setFill(Color.rgb(35, 35, 35));
 
         gc.fillRect(
@@ -158,33 +195,34 @@ public class BombermanGame extends Application {
         );
 
         gc.setFill(Color.WHITE);
-        gc.setFont(Font.font("Arial", 16));
+        gc.setFont(Font.font("Arial", 14));
+        double w = map.getWidth();
 
         gc.fillText(
                 "SCORE: " + map.getScore(),
-                12,
+                w * 0.02,
                 24
         );
 
         gc.fillText(
                 "HIGH SCORE: " + HighScoreManager.getHighScore(),
-                180,
+                w * 0.20,
                 24
         );
 
         gc.fillText(
                 "HP: " + player.getHealth() + "/3",
-                440,
+                w * 0.48,
                 24
         );
         gc.fillText(
                 "ENEMY: " + map.countEnemies(),
-                600,
+                w * 0.62,
                 24
         );
         gc.fillText(
                 "LEVEL: " + map.getLevel(),
-                map.getWidth() - 100,
+                w * 0.80,
                 24
         );
 
@@ -223,6 +261,7 @@ public class BombermanGame extends Application {
             gc.setFont(Font.font("Arial", 42));
             gc.fillText("PAUSED", map.getWidth() / 2.0 - 80, HUD_HEIGHT + map.getHeight() / 2.0);
         }
+        gc.restore();
     }
 
     private void setupPlayerControls(Scene scene) {
