@@ -7,11 +7,16 @@ import group6.oop.bomberman.model.Player;
 import group6.oop.bomberman.model.Portal;
 import group6.oop.bomberman.module.map.Map;
 import group6.oop.bomberman.util.HighScoreManager;
+import group6.oop.bomberman.util.SoundManager;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -19,10 +24,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
-import javafx.geometry.Insets;
-import javafx.scene.canvas.Canvas;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -74,6 +75,7 @@ public class BombermanGame extends Application {
         stage.setScene(menuScene);
     }
     private void startGame() {
+        SoundManager.getInstance().playMusic();
         currentLevel = 1;
         paused = false;
         map = new Map();
@@ -88,8 +90,10 @@ public class BombermanGame extends Application {
             paused = !paused;
             if (paused) {
                 pauseButton.setText("Resume");
+                SoundManager.getInstance().pauseMusic();
             } else {
                 pauseButton.setText("Pause");
+                SoundManager.getInstance().playMusic();
             }
         });
 
@@ -133,6 +137,7 @@ public class BombermanGame extends Application {
         StaticObj tile = map.getTile(player.getCol(), player.getRow());
         if (tile instanceof Portal && map.isPortalOpen()) {
             currentLevel++;
+            SoundManager.getInstance().playLevelUp();
             if (currentLevel > MAX_LEVEL) {
                 System.out.println("Thang game!");
             } else {
@@ -172,7 +177,11 @@ public class BombermanGame extends Application {
                 440,
                 24
         );
-
+        gc.fillText(
+                "ENEMY: " + map.countEnemies(),
+                600,
+                24
+        );
         gc.fillText(
                 "LEVEL: " + map.getLevel(),
                 map.getWidth() - 100,
