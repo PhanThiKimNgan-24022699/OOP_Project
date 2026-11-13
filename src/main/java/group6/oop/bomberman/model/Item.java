@@ -30,3 +30,4 @@ public abstract class Item extends StaticObj {
         gc.fillText(label, x + 11, y + 22);
     }
 }
+
