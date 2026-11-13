@@ -93,7 +93,7 @@ public class Map {
                     objects.add(new Balloom(c, r, this));
                 } else if (ch == '2') {
                     tiles[r][c] = new Grass(c, r);
-                    //objects.add(new Oneal(c, r));
+                    objects.add(new Oneal(c, r, this));
                 } else {
                     tiles[r][c] = new Grass(c, r);
                 }
@@ -112,7 +112,6 @@ public class Map {
 
     public void update() {
 
-        // Cập nhật các đối tượng
         ArrayList<GameObj> banSao = new ArrayList<>(objects);
 
         for (GameObj obj : banSao) {
@@ -286,6 +285,14 @@ public class Map {
 
     public Player getPlayer() {
         return player;
+    }
+
+    public int getRows() {
+        return rows;
+    }
+
+    public int getCols() {
+        return cols;
     }
 
     public static void main(String[] args) {
