@@ -1,3 +1,4 @@
+1 1600 3
 Thay_giao 200 3
 Player3 200 3
 VanAnh 120 3

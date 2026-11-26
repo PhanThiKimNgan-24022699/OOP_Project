@@ -3,6 +3,7 @@ package group6.oop.bomberman.module.map;
 import group6.oop.bomberman.component.GameObj;
 import group6.oop.bomberman.component.StaticObj;
 import group6.oop.bomberman.model.*;
+import group6.oop.bomberman.util.SoundManager;
 import javafx.scene.canvas.GraphicsContext;
 
 import java.io.InputStream;
@@ -120,8 +121,8 @@ public class Map {
             }
         }
         handleFlameCollisions();
-
         handleEnemyCollisions();
+        checkItemPickup();
 
         for (int i = objects.size() - 1; i >= 0; i--) {
             if (objects.get(i).isRemoved()) {
@@ -252,6 +253,21 @@ public class Map {
 
     public int getPlayerCol() {
         return playerCol;
+    }
+    private void checkItemPickup() {
+        if (player == null || player.isDead()) {
+            return;
+        }
+        int c = player.getCol();
+        int r = player.getRow();
+        StaticObj tile = getTile(c, r);
+        if (tile instanceof Item) {
+            Item item = (Item) tile;
+            item.applyEffect(player);
+            tiles[r][c] = new Grass(c, r);
+            score += 50;
+            SoundManager.getInstance().playPickup();
+        }
     }
 
     public int getPlayerRow() {

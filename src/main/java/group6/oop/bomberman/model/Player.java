@@ -24,6 +24,9 @@ public class Player extends PlayerObj {
             1_000_000_000L;
 
     private long lastDamageTime = 0;
+    private int bombCount = 1;
+    private int flameRange = 1;
+    private long moveInterval = 180_000_000L;
 
     public Player(int col, int row) {
         super(col, row, 1);
@@ -40,6 +43,7 @@ public class Player extends PlayerObj {
         this.worldWidth = width;
         this.worldHeight = height;
     }
+
     public void setMap(Map map) {
         this.map = map;
     }
@@ -150,6 +154,32 @@ public class Player extends PlayerObj {
 
     public boolean isDead() {
         return health <= 0;
+    }
+
+    public void increaseSpeed() {
+        if (moveInterval > 80_000_000L) {
+            moveInterval -= 40_000_000L;
+        }
+    }
+
+    public void increaseBombCount() {
+        bombCount++;
+    }
+
+    public void increaseFlameRange() {
+        flameRange++;
+    }
+
+    public int getBombCount() {
+        return bombCount;
+    }
+
+    public int getFlameRange() {
+        return flameRange;
+    }
+
+    public long getMoveInterval() {
+        return moveInterval;
     }
 
     @Override

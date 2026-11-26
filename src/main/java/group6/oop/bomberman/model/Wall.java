@@ -13,17 +13,13 @@ public class Wall extends StaticObj {
     public boolean isPassable() { return false; }
     @Override
     public void render(GraphicsContext gc) {
-        int vien = 4;
-
-        gc.setFill(Color.web("#7d7d7d"));
+        gc.setFill(Color.web("#3a414c"));
         gc.fillRect(x, y, TILE_SIZE, TILE_SIZE);
 
-        gc.setFill(Color.web("#b0b0b0"));
-        gc.fillRect(x, y, TILE_SIZE, vien);
-        gc.fillRect(x, y, vien, TILE_SIZE);
+        gc.setFill(Color.web("#6b7684"));
+        gc.fillRoundRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 4, 8, 8);
 
-        gc.setFill(Color.web("#4a4a4a"));
-        gc.fillRect(x, y + TILE_SIZE - vien, TILE_SIZE, vien);
-        gc.fillRect(x + TILE_SIZE - vien, y, vien, TILE_SIZE);
+        gc.setFill(Color.web("#8a95a3"));
+        gc.fillRoundRect(x + 3, y + 3, TILE_SIZE - 6, 6, 6, 6);
     }
 }
