@@ -24,7 +24,7 @@ public class Portal extends StaticObj {
 
     @Override
     public void render(GraphicsContext gc) {
-        gc.setFill(Color.web("#3fa34d"));
+        gc.setFill(Color.web("#7cc637"));
         gc.fillRect(x, y, TILE_SIZE, TILE_SIZE);
 
         double cx = x + TILE_SIZE / 2.0;

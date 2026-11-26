@@ -19,7 +19,7 @@ public abstract class Item extends StaticObj {
 
     @Override
     public void render(GraphicsContext gc) {
-        gc.setFill(Color.web("#3fa34d"));
+        gc.setFill(Color.web("#7cc63f"));
         gc.fillRect(x, y, TILE_SIZE, TILE_SIZE);
 
         gc.setFill(color);

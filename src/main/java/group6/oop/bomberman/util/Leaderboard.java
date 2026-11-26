@@ -81,11 +81,17 @@ public class Leaderboard {
         return text;
     }
 
-    public static void main(String[] args) {
-        Leaderboard lb = new Leaderboard();
-        lb.addScore("Player1", 120, 3);
-        lb.addScore("Player2", 90, 2);
-        lb.addScore("Player3", 200, 3);
-        System.out.println(lb.toText());
+    public ArrayList<ScoreEntry> getEntries() {
+        load();
+        return entries;
+    }
+
+    public int getTopScore() {
+        load();
+        if (entries.isEmpty()) {
+            return 0;
+        }
+        return entries.get(0).getScore();
     }
 }
+
