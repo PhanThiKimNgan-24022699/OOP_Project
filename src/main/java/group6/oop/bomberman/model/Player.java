@@ -10,7 +10,9 @@ import java.util.List;
 
 public class Player extends PlayerObj {
 
-    private static final int MOVE_DISTANCE = GameObj.TILE_SIZE;
+    private static final double HITBOX_INSET = 6.0;
+
+    private static final double ALIGN_TOLERANCE = 16.0;
 
     private List<GameObj> worldObjects;
     private Map map;
@@ -24,8 +26,10 @@ public class Player extends PlayerObj {
             1_000_000_000L;
 
     private long lastDamageTime = 0;
+
     private int bombCount = 1;
     private int flameRange = 1;
+
     private long moveInterval = 180_000_000L;
 
     public Player(int col, int row) {
@@ -48,81 +52,216 @@ public class Player extends PlayerObj {
         this.map = map;
     }
 
-    public void moveOneTile(Direction newDirection) {
+    public void moveContinuous(
+            Direction newDirection,
+            double deltaTime
+    ) {
 
-        if (newDirection == null || isDead()) {
+        if (newDirection == null || isDead() || deltaTime <= 0) {
             return;
         }
 
         direction = newDirection;
 
-        double nextX =
-                x + newDirection.getDx() * MOVE_DISTANCE;
+        double speed = TILE_SIZE /
+                (moveInterval / 1_000_000_000.0);
 
-        double nextY =
-                y + newDirection.getDy() * MOVE_DISTANCE;
+        double distance = speed * deltaTime;
 
-        if (nextX < 0
-                || nextY < 0
-                || nextX + TILE_SIZE > worldWidth
-                || nextY + TILE_SIZE > worldHeight) {
+        switch (newDirection) {
+
+            case LEFT:
+            case RIGHT:
+
+                alignVertically(speed, deltaTime);
+
+                moveHorizontal(
+                        newDirection == Direction.LEFT
+                                ? -distance : distance
+                );
+
+                break;
+
+            case UP:
+            case DOWN:
+
+                alignHorizontally(speed, deltaTime);
+
+                moveVertical(
+                        newDirection == Direction.UP
+                                ? -distance : distance
+                );
+
+                break;
+        }
+    }
+
+    private void alignVertically(
+            double speed,
+            double deltaTime
+    ) {
+
+        double targetY =
+                Math.round(y / TILE_SIZE) * TILE_SIZE;
+
+        double difference = targetY - y;
+
+        if (Math.abs(difference) < 0.01
+                || Math.abs(difference) > ALIGN_TOLERANCE) {
             return;
         }
 
-        if (canMoveTo(nextX, nextY)) {
-            x = nextX;
+        double correction = Math.min(
+                Math.abs(difference),
+                speed * deltaTime
+        );
+
+        double nextY = y + Math.signum(difference) * correction;
+
+        if (canOccupy(x, nextY)) {
             y = nextY;
         }
     }
 
-    private boolean canMoveTo(double nextX, double nextY) {
-        if (map != null && !map.canMoveTo(nextX, nextY)) {
+    private void alignHorizontally(
+            double speed,
+            double deltaTime
+    ) {
+
+        double targetX =
+                Math.round(x / TILE_SIZE) * TILE_SIZE;
+
+        double difference = targetX - x;
+
+        if (Math.abs(difference) < 0.01
+                || Math.abs(difference) > ALIGN_TOLERANCE) {
+            return;
+        }
+
+        double correction = Math.min(
+                Math.abs(difference),
+                speed * deltaTime
+        );
+
+        double nextX = x + Math.signum(difference) * correction;
+
+        if (canOccupy(nextX, y)) {
+            x = nextX;
+        }
+    }
+
+    private void moveHorizontal(double distance) {
+
+        if (distance == 0) {
+            return;
+        }
+
+        double nextX = x + distance;
+
+        if (canOccupy(nextX, y)) {
+            x = nextX;
+        }
+    }
+
+    private void moveVertical(double distance) {
+
+        if (distance == 0) {
+            return;
+        }
+
+        double nextY = y + distance;
+
+        if (canOccupy(x, nextY)) {
+            y = nextY;
+        }
+    }
+
+    private boolean canOccupy(double nextX, double nextY) {
+
+        double left = nextX + HITBOX_INSET;
+        double right = nextX + TILE_SIZE - HITBOX_INSET - 0.001;
+
+        double top = nextY + HITBOX_INSET;
+        double bottom = nextY + TILE_SIZE - HITBOX_INSET - 0.001;
+
+        if (left < 0 || top < 0
+                || right >= worldWidth
+                || bottom >= worldHeight) {
             return false;
         }
-        if (worldObjects == null) {
-            return true;
+
+        if (map != null) {
+
+            int leftCol = (int) (left / TILE_SIZE);
+            int rightCol = (int) (right / TILE_SIZE);
+
+            int topRow = (int) (top / TILE_SIZE);
+            int bottomRow = (int) (bottom / TILE_SIZE);
+
+            if (map.isBlocked(leftCol, topRow)
+                    || map.isBlocked(rightCol, topRow)
+                    || map.isBlocked(leftCol, bottomRow)
+                    || map.isBlocked(rightCol, bottomRow)) {
+
+                return false;
+            }
         }
 
-        double inset = 5;
+        if (worldObjects != null) {
 
-        double left = nextX + inset;
-        double right = nextX + TILE_SIZE - inset;
-        double top = nextY + inset;
-        double bottom = nextY + TILE_SIZE - inset;
+            for (GameObj obj : worldObjects) {
 
-        for (GameObj obj : worldObjects) {
+                if (obj == this || obj.isRemoved()) {
+                    continue;
+                }
 
-            if (obj == this || obj.isRemoved()) {
-                continue;
-            }
+                if (!(obj instanceof Bomb)) {
+                    continue;
+                }
 
-            if (obj instanceof Bomb) {
-
-                boolean currentlyOverlapping =
-                        x + inset < obj.getX() + TILE_SIZE
-                                && x + TILE_SIZE - inset > obj.getX()
-                                && y + inset < obj.getY() + TILE_SIZE
-                                && y + TILE_SIZE - inset > obj.getY();
+                boolean currentlyOverlapping = overlaps(
+                        x + HITBOX_INSET,
+                        y + HITBOX_INSET,
+                        TILE_SIZE - 2 * HITBOX_INSET,
+                        TILE_SIZE - 2 * HITBOX_INSET,
+                        obj.getX(),
+                        obj.getY(),
+                        TILE_SIZE,
+                        TILE_SIZE
+                );
 
                 if (currentlyOverlapping) {
                     continue;
                 }
-
-                boolean hitBomb =
-                        left < obj.getX() + TILE_SIZE
-                                && right > obj.getX()
-                                && top < obj.getY() + TILE_SIZE
-                                && bottom > obj.getY();
+                boolean hitBomb = overlaps(
+                        left,
+                        top,
+                        right - left,
+                        bottom - top,
+                        obj.getX(),
+                        obj.getY(),
+                        TILE_SIZE,
+                        TILE_SIZE
+                );
 
                 if (hitBomb) {
                     return false;
                 }
             }
-
-
         }
 
         return true;
+    }
+
+    private boolean overlaps(
+            double x1, double y1, double w1, double h1,
+            double x2, double y2, double w2, double h2
+    ) {
+
+        return x1 < x2 + w2
+                && x1 + w1 > x2
+                && y1 < y2 + h2
+                && y1 + h1 > y2;
     }
 
     public void takeDamage() {
@@ -141,7 +280,9 @@ public class Player extends PlayerObj {
 
         lastDamageTime = now;
 
-        System.out.println("Player mất máu! Máu còn lại: " + health);
+        System.out.println(
+                "Player mất máu! Máu còn lại: " + health
+        );
 
         if (health <= 0) {
             System.out.println("PLAYER GAME OVER!");
@@ -157,6 +298,7 @@ public class Player extends PlayerObj {
     }
 
     public void increaseSpeed() {
+
         if (moveInterval > 80_000_000L) {
             moveInterval -= 40_000_000L;
         }
@@ -192,7 +334,6 @@ public class Player extends PlayerObj {
 
     @Override
     public void render(GraphicsContext gc) {
-
         if (isDead()) {
             return;
         }
