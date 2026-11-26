@@ -3,6 +3,7 @@ package group6.oop.bomberman.module.map;
 import group6.oop.bomberman.component.GameObj;
 import group6.oop.bomberman.component.StaticObj;
 import group6.oop.bomberman.model.*;
+import group6.oop.bomberman.util.SoundManager;
 import javafx.scene.canvas.GraphicsContext;
 
 import java.io.InputStream;
@@ -120,8 +121,8 @@ public class Map {
             }
         }
         handleFlameCollisions();
-
         handleEnemyCollisions();
+        checkItemPickup();
 
         for (int i = objects.size() - 1; i >= 0; i--) {
             if (objects.get(i).isRemoved()) {
@@ -192,6 +193,7 @@ public class Map {
     }
 
     public void render(GraphicsContext gc) {
+
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
                 tiles[r][c].render(gc);
@@ -201,6 +203,7 @@ public class Map {
             obj.render(gc);
         }
     }
+
 
     public boolean isBlocked(int c, int r) {
         if (r < 0 || r >= rows || c < 0 || c >= cols) {
@@ -251,6 +254,21 @@ public class Map {
     public int getPlayerCol() {
         return playerCol;
     }
+    private void checkItemPickup() {
+        if (player == null || player.isDead()) {
+            return;
+        }
+        int c = player.getCol();
+        int r = player.getRow();
+        StaticObj tile = getTile(c, r);
+        if (tile instanceof Item) {
+            Item item = (Item) tile;
+            item.applyEffect(player);
+            tiles[r][c] = new Grass(c, r);
+            score += 50;
+            SoundManager.getInstance().playPickup();
+        }
+    }
 
     public int getPlayerRow() {
         return playerRow;
@@ -294,25 +312,4 @@ public class Map {
     public int getCols() {
         return cols;
     }
-
-    public static void main(String[] args) {
-        Map m = new Map();
-        m.loadMap("/levels/level1.txt");
-        int dem = 0;
-        for (int r = 0; r < m.rows; r++) {
-            for (int c = 0; c < m.cols; c++) {
-                if (m.tiles[r][c] instanceof Wall) {
-                    dem++;
-                }
-            }
-        }
-        System.out.println("So o tuong: " + dem);
-        System.out.println("Nguoi choi o cot " + m.playerCol + ", hang " + m.playerRow);
-        m.destroyBrick(3, 3);
-        System.out.println("O (3,3) sau khi pha: " + m.tiles[3][3].getClass().getSimpleName());
-        System.out.println("Diem: " + m.getScore());
-        m.destroyBrick(6, 1);
-        System.out.println("O (6,1) sau khi pha: " + m.tiles[1][6].getClass().getSimpleName());
-    }
-
 }
