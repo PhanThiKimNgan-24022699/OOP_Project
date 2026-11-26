@@ -11,7 +11,7 @@ public abstract class Item extends StaticObj {
     public Item(int col, int row) {
         super(col, row);
     }
-
+    public abstract void applyEffect(Player p);
     @Override
     public boolean isPassable() {
         return true;

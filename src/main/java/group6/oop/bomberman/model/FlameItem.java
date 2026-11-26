@@ -8,4 +8,8 @@ public class FlameItem extends Item {
         color = Color.ORANGERED;
         label = "F";
     }
+    @Override
+    public void applyEffect(Player p) {
+        p.increaseFlameRange();
+    }
 }

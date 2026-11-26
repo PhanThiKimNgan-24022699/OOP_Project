@@ -8,4 +8,8 @@ public class BombItem extends Item {
         color = Color.BLACK;
         label = "B";
     }
+    @Override
+    public void applyEffect(Player p) {
+        p.increaseBombCount();
+    }
 }

@@ -1,6 +1,7 @@
 package group6.oop.bomberman.UI;
 
 import group6.oop.bomberman.component.Direction;
+import group6.oop.bomberman.component.GameObj;
 import group6.oop.bomberman.component.StaticObj;
 import group6.oop.bomberman.model.Bomb;
 import group6.oop.bomberman.model.Player;
@@ -46,8 +47,6 @@ public class BombermanGame extends Application {
 
     private static final int HUD_HEIGHT = 36;
 
-    private static final long MOVE_INTERVAL = 180_000_000L;
-
     private long nextMoveTime = 0;
 
     @Override
@@ -86,6 +85,7 @@ public class BombermanGame extends Application {
         stage.setScene(new Scene(menu));
         stage.setFullScreen(true);
     }
+
     private void startGame(int level) {
         if (gameLoop != null) {
             gameLoop.stop();
@@ -149,6 +149,7 @@ public class BombermanGame extends Application {
         };
         gameLoop.start();
     }
+
     private void startLevel(int level) {
         map.loadMap("/levels/level" + level + ".txt");
         player = new Player(map.getPlayerCol(), map.getPlayerRow());
@@ -157,6 +158,7 @@ public class BombermanGame extends Application {
         player.setMap(map);
         map.setPlayer(player);
     }
+
     private void checkLevelComplete() {
         StaticObj tile = map.getTile(player.getCol(), player.getRow());
         if (tile instanceof Portal && map.isPortalOpen()) {
@@ -288,10 +290,8 @@ public class BombermanGame extends Application {
                 movePlayerByKey(key);
 
                 nextMoveTime =
-                        System.nanoTime() + MOVE_INTERVAL;
-            }
-
-            else if (key == KeyCode.SPACE) {
+                        System.nanoTime() + player.getMoveInterval();
+            } else if (key == KeyCode.SPACE) {
 
                 int col = player.getCol();
                 int row = player.getRow();
@@ -304,7 +304,13 @@ public class BombermanGame extends Application {
                                         && obj.getRow() == row
                         );
 
-                if (!bombExists) {
+                int soBom = 0;
+                for (GameObj obj : map.getObjects()) {
+                    if (obj instanceof Bomb && !obj.isRemoved()) {
+                        soBom++;
+                    }
+                }
+                if (!bombExists && soBom < player.getBombCount()) {
                     map.addObject(new Bomb(col, row, map));
                 }
             }
@@ -380,7 +386,7 @@ public class BombermanGame extends Application {
 
             movePlayerByKey(heldMovementKey);
 
-            nextMoveTime = currentTime + MOVE_INTERVAL;
+            nextMoveTime = currentTime + player.getMoveInterval();
         }
     }
 }
