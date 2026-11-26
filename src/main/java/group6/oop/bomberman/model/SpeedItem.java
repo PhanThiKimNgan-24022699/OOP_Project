@@ -8,4 +8,8 @@ public class SpeedItem extends Item {
         color = Color.DODGERBLUE;
         label = "S";
     }
+    @Override
+    public void applyEffect(Player p) {
+        p.increaseSpeed();
+    }
 }

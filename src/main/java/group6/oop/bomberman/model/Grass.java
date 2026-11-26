@@ -18,10 +18,20 @@ public class Grass extends StaticObj {
     @Override
     public void render(GraphicsContext gc) {
         if ((getCol() + getRow()) % 2 == 0) {
-            gc.setFill(Color.web("#3fa34d"));
+            gc.setFill(Color.web("#7cc63f"));
         } else {
-            gc.setFill(Color.web("#37933f"));
+            gc.setFill(Color.web("#6db835"));
         }
         gc.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+
+        gc.setStroke(Color.web("#5a9e2a"));
+        gc.setLineWidth(1.5);
+        int seed = getCol() * 7 + getRow() * 13;
+        for (int i = 0; i < 3; i++) {
+            double gx = x + 5 + (seed * (i + 3)) % 22;
+            double gy = y + 8 + (seed * (i + 5)) % 18;
+            gc.strokeLine(gx, gy, gx - 2, gy - 4);
+            gc.strokeLine(gx, gy, gx + 2, gy - 4);
+        }
     }
 }

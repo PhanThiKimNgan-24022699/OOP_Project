@@ -1,6 +1,6 @@
-package group6.oop.bomberman.model;
+package group6.oop.bomberman.model;   // giữ nguyên dòng package đang có trong file
 
-import group6.oop.bomberman.component.StaticObj;
+import group6.oop.bomberman.component.StaticObj;   // giữ nguyên import đang có
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.ArcType;
@@ -24,7 +24,7 @@ public class Portal extends StaticObj {
 
     @Override
     public void render(GraphicsContext gc) {
-        gc.setFill(Color.web("#3fa34d"));
+        gc.setFill(Color.web("#7cc637"));
         gc.fillRect(x, y, TILE_SIZE, TILE_SIZE);
 
         double cx = x + TILE_SIZE / 2.0;
