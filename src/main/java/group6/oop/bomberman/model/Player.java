@@ -30,11 +30,6 @@ public class Player extends PlayerObj {
     private int flameRange = 1;
     private long moveInterval = 180_000_000L;
 
-    private int bombCount = 1;
-    private int flameRange = 1;
-
-    private long moveInterval = 180_000_000L;
-
     public Player(int col, int row) {
         super(col, row, 1);
 
