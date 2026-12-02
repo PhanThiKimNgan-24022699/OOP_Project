@@ -7,6 +7,7 @@ public class SpeedItem extends Item {
         super(col, row);
         color = Color.DODGERBLUE;
         label = "S";
+        icon = load("item_speed.png");
     }
     @Override
     public void applyEffect(Player p) {

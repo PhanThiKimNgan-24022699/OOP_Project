@@ -52,7 +52,21 @@ public class Leaderboard {
         name = name.trim().replace(" ", "_");
 
         load();
-        entries.add(new ScoreEntry(name, score, level));
+
+        int viTri = -1;
+        for (int i = 0; i < entries.size(); i++) {
+            if (entries.get(i).getName().equalsIgnoreCase(name)) {
+                viTri = i;
+                break;
+            }
+        }
+
+        if (viTri == -1) {
+            entries.add(new ScoreEntry(name, score, level));
+        } else if (score > entries.get(viTri).getScore()) {
+            entries.set(viTri, new ScoreEntry(name, score, level));
+        }
+
         sortDescending();
         while (entries.size() > MAX_ENTRIES) {
             entries.remove(entries.size() - 1);

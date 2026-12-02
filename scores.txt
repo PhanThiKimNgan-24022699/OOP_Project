@@ -1,7 +1,0 @@
-1 1600 3
-Thay_giao 200 3
-Player3 200 3
-VanAnh 120 3
-Player1 120 3
-Ngan 90 2
-Player2 90 2
