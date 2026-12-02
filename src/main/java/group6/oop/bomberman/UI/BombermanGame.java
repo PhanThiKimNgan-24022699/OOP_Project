@@ -27,6 +27,9 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.Stop;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.shape.StrokeLineCap;
@@ -363,48 +366,34 @@ public class BombermanGame extends Application {
         gc.translate(offsetX, offsetY);
         gc.scale(scale, scale);
 
-        gc.setFill(Color.web("#0d0e24"));
-        gc.fillRect(
-                0,
-                0,
-                map.getWidth(),
-                HUD_HEIGHT
-        );
-
-        gc.setFill(Color.web("#ffe2c4"));
-        gc.setFont(Font.font("Arial Black", 12));
-
         double w = map.getWidth();
 
-        gc.fillText(
-                "SCORE: " + map.getScore(),
-                w * 0.02,
-                24
-        );
+// Nền thanh điểm: gradient tím đậm -> xanh đen, kèm đường viền cam bên dưới
+        LinearGradient bg = new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.web("#2b2d6e")), new Stop(1, Color.web("#0d0e24")));
+        gc.setFill(bg);
+        gc.fillRect(0, 0, w, HUD_HEIGHT);
+        gc.setFill(Color.web("#ff9a2e"));
+        gc.fillRect(0, HUD_HEIGHT - 3, w, 3);
 
-        gc.fillText(
-                "HIGH SCORE: " + Math.max(highScore, map.getScore()),
-                w * 0.20,
-                24
-        );
+        gc.setFont(Font.font("Arial Black", 12));
 
-        gc.fillText(
-                "HP: " + player.getHealth() + "/3",
-                w * 0.48,
-                24
-        );
+        gc.setFill(Color.web("#ffe2c4"));
+        gc.fillText("SCORE: " + map.getScore(), w * 0.02, 23);
 
-        gc.fillText(
-                "ENEMY: " + map.countEnemies(),
-                w * 0.62,
-                24
-        );
+        gc.setFill(Color.web("#ffd34d"));
+        gc.fillText("HIGH SCORE: " + Math.max(highScore, map.getScore()), w * 0.20, 23);
 
-        gc.fillText(
-                "LEVEL: " + map.getLevel(),
-                w * 0.80,
-                24
-        );
+// 3 trái tim: đầy = còn máu, xám = đã mất
+        for (int i = 0; i < 3; i++) {
+            drawHeart(gc, w * 0.48 + i * 22, 10, 16, i < player.getHealth());
+        }
+
+        gc.setFill(Color.web("#ff8fa8"));
+        gc.fillText("ENEMY: " + map.countEnemies(), w * 0.62, 23);
+
+        gc.setFill(Color.web("#7be36b"));
+        gc.fillText("LEVEL: " + map.getLevel(), w * 0.80, 23);
 
         gc.save();
         gc.translate(0, HUD_HEIGHT);
@@ -812,4 +801,15 @@ public class BombermanGame extends Application {
 
         return new Group(icon);
     }
+
+    // Vẽ trái tim = 2 hình tròn ở trên + 1 hình tam giác ở dưới
+    private void drawHeart(GraphicsContext gc, double x, double y, double s, boolean full) {
+        gc.setFill(full ? Color.web("#ff3b5c") : Color.web("#4a3a5a"));
+        gc.fillOval(x, y, s * 0.55, s * 0.55);
+        gc.fillOval(x + s * 0.45, y, s * 0.55, s * 0.55);
+        gc.fillPolygon(
+                new double[]{x + s * 0.04, x + s * 0.96, x + s * 0.5},
+                new double[]{y + s * 0.35, y + s * 0.35, y + s}, 3);
+    }
 }
+

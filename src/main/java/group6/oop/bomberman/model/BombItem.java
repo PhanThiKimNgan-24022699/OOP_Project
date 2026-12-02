@@ -7,6 +7,7 @@ public class BombItem extends Item {
         super(col, row);
         color = Color.BLACK;
         label = "B";
+        icon = load("item_bomb.png");
     }
     @Override
     public void applyEffect(Player p) {

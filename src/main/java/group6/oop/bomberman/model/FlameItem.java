@@ -7,6 +7,7 @@ public class FlameItem extends Item {
         super(col, row);
         color = Color.ORANGERED;
         label = "F";
+        icon = load("item_flame.png");
     }
     @Override
     public void applyEffect(Player p) {
