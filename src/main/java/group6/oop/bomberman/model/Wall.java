@@ -2,6 +2,7 @@ package group6.oop.bomberman.model;
 
 import group6.oop.bomberman.component.StaticObj;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 
 public class Wall extends StaticObj {
@@ -9,10 +10,20 @@ public class Wall extends StaticObj {
         super(col, row);
         color = Color.DIMGRAY;
     }
+
     @Override
-    public boolean isPassable() { return false; }
+    public boolean isPassable() {
+        return false;
+    }
+
+    private static final Image IMG = load("wall.png");
+
     @Override
     public void render(GraphicsContext gc) {
+        if (IMG != null) {
+            gc.drawImage(IMG, x, y, TILE_SIZE, TILE_SIZE);
+            return;                       // đã vẽ xong, bỏ qua cách vẽ cũ
+        }
         gc.setFill(Color.web("#3a414c"));
         gc.fillRect(x, y, TILE_SIZE, TILE_SIZE);
 

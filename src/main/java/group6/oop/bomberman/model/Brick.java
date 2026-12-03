@@ -2,6 +2,7 @@ package group6.oop.bomberman.model;
 
 import group6.oop.bomberman.component.StaticObj;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 
 public class Brick extends StaticObj {
@@ -30,8 +31,14 @@ public class Brick extends StaticObj {
         return hidden;
     }
 
+    private static final Image IMG = load("brick.png");
+
     @Override
     public void render(GraphicsContext gc) {
+        if (IMG != null) {
+            gc.drawImage(IMG, x, y, TILE_SIZE, TILE_SIZE);
+            return;                       // đã vẽ xong, bỏ qua cách vẽ cũ
+        }
         int cao = TILE_SIZE / 4;
 
         gc.setFill(Color.web("#b5651d"));

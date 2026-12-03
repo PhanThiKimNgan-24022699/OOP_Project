@@ -11,6 +11,19 @@ public abstract class GameObj {
     protected Image image;
     protected Color color = Color.GRAY;
     protected boolean removed = false;
+    // Bộ nhớ đệm: mỗi ảnh chỉ nạp từ ổ đĩa 1 lần
+    private static final java.util.Map<String, Image> CACHE = new java.util.HashMap<>();
+
+    // Nạp ảnh từ thư mục resources/images. Không thấy file thì trả về null.
+    protected static Image load(String name) {
+        if (CACHE.containsKey(name)) {
+            return CACHE.get(name);
+        }
+        java.io.InputStream in = GameObj.class.getResourceAsStream("/images/" + name);
+        Image img = (in == null) ? null : new Image(in);
+        CACHE.put(name, img);
+        return img;
+    }
     public GameObj(int col, int row) {
         this.x = col * TILE_SIZE;
         this.y = row * TILE_SIZE;

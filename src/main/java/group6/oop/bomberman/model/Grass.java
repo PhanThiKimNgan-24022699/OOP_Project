@@ -2,6 +2,7 @@ package group6.oop.bomberman.model;
 
 import group6.oop.bomberman.component.StaticObj;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 
 public class Grass extends StaticObj {
@@ -15,8 +16,18 @@ public class Grass extends StaticObj {
         return true;
     }
 
+    private static final Image IMG = load("grass.png");
+
     @Override
     public void render(GraphicsContext gc) {
+        if (IMG != null) {
+            gc.drawImage(IMG, x, y, TILE_SIZE, TILE_SIZE);
+            if ((getCol() + getRow()) % 2 == 0) {      // ô chẵn tối nhẹ để tạo bàn cờ
+                gc.setFill(Color.rgb(0, 0, 0, 0.06));
+                gc.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+            }
+            return;
+        }
         if ((getCol() + getRow()) % 2 == 0) {
             gc.setFill(Color.web("#7cc63f"));
         } else {

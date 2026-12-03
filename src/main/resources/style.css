@@ -1,5 +1,5 @@
 .menu-root {
-    -fx-background-color: radial-gradient(center 50% 40%, radius 80%, #2b2d6e, #0d0e24);
+    -fx-background-color: radial-gradient(center 50% 30%, radius 90%, #8fd8ff, #2f86d6);
 }
 
 .game-title {
@@ -53,7 +53,7 @@
 }
 
 .menu-panel {
-    -fx-background-color: rgba(20, 12, 60, 0.75);
+    -fx-background-color: rgba(20, 12, 60, 0.88);
     -fx-background-radius: 20;
     -fx-border-color: rgba(255, 255, 255, 0.6);
     -fx-border-width: 3;
@@ -68,6 +68,7 @@
 .exit-button:hover {
     -fx-background-color: #4a0d1f, linear-gradient(#ff8fa8, #e8365f);
 }
+
 .panel-title {
     -fx-font-family: "Arial";
     -fx-font-size: 22px;
@@ -76,8 +77,9 @@
 }
 
 .level-card {
-    -fx-pref-width: 140;
-    -fx-pref-height: 130;
+    -fx-pref-width: 150;
+    -fx-pref-height: 150;
+    -fx-padding: 8;
     -fx-background-insets: 0, 3;
     -fx-background-radius: 18, 16;
     -fx-cursor: hand;
@@ -90,15 +92,15 @@
 }
 
 .level-1 {
-    -fx-background-color: #1d5e1f, linear-gradient(#7be36b, #2fa83a);
+    -fx-background-color: #1d5e1f, linear-gradient(#8ee66b, #3aa83a);
 }
 
 .level-2 {
-    -fx-background-color: #7a2e00, linear-gradient(#ffb347, #ff7b00);
+    -fx-background-color: #7a4a10, linear-gradient(#ffd98a, #d9952b);
 }
 
 .level-3 {
-    -fx-background-color: #5a0d12, linear-gradient(#ff7a6b, #d6262e);
+    -fx-background-color: #1d4f7a, linear-gradient(#bfe6ff, #4a9ae0);
 }
 
 .level-number {
@@ -114,6 +116,7 @@
     -fx-font-weight: bold;
     -fx-text-fill: white;
 }
+
 .vn-button {
     -fx-font-family: "Arial";
     -fx-font-weight: bold;
@@ -143,6 +146,7 @@
     -fx-text-fill: #ffd27f;
     -fx-font-weight: bold;
 }
+
 .corner-button {
     -fx-background-color: #ffd34d, linear-gradient(#6a4fe0, #3a248f);
     -fx-text-fill: #ffe9a8;
@@ -153,6 +157,7 @@
 .corner-button:hover {
     -fx-background-color: #ffd34d, linear-gradient(#8268f0, #4a30a8);
 }
+
 .corner-exit {
     -fx-background-color: #ffd1dc, linear-gradient(#ff6b8b, #d81b4a);
     -fx-text-fill: white;
@@ -160,4 +165,12 @@
 
 .corner-exit:hover {
     -fx-background-color: #ffd1dc, linear-gradient(#ff8fa8, #e8365f);
+}
+
+.game-title-text {
+    -fx-font-family: "Arial Black";
+    -fx-font-size: 110px;
+    -fx-fill: linear-gradient(to bottom, #fff36b, #ffb000 45%, #ff3d1a);
+    -fx-stroke: #4a1200;
+    -fx-stroke-width: 6;
 }
