@@ -12,12 +12,22 @@ import java.util.Scanner;
 
 public class Map {
     private Portal portal;
+    private ThemeFactory theme = new GrassTheme();
     private int level, rows, cols;
     private StaticObj[][] tiles;
     private int playerCol, playerRow;
     private ArrayList<GameObj> objects = new ArrayList<>();
     private int score = 0;
     private Player player;
+    private ThemeFactory chooseTheme(int level) {
+        if (level == 2) {
+            return new DesertTheme();
+        }
+        if (level == 3) {
+            return new SnowTheme();
+        }
+        return new GrassTheme();
+    }
 
     public int countEnemies() {
         int dem = 0;
@@ -47,6 +57,7 @@ public class Map {
         rows = sc.nextInt();
         cols = sc.nextInt();
         sc.nextLine();
+        theme = chooseTheme(level);
 
         System.out.println("Man: " + level + ", so hang: " + rows + ", so cot: " + cols);
         tiles = new StaticObj[rows][cols];
@@ -64,7 +75,7 @@ public class Map {
                 } else {
                     ch = '#';
                 }
-                tiles[r][c] = EntityFactory.createTile(ch, c, r);
+                tiles[r][c] = EntityFactory.createTile(ch, c, r, theme);
 
                 Enemy enemy = EntityFactory.createEnemy(ch, c, r, this);
                 if (enemy != null) {
@@ -183,7 +194,7 @@ public class Map {
         if (tile instanceof Item) {
             Item item = (Item) tile;
             item.applyEffect(player);
-            tiles[r][c] = EntityFactory.createTile(' ', c, r);
+            tiles[r][c] = EntityFactory.createTile(' ', c, r, theme);
             score += 50;
             SoundManager.getInstance().playPickup();
         }
@@ -246,7 +257,7 @@ public class Map {
             if (b.getHidden() != null) {
                 tiles[r][c] = b.getHidden();
             } else {
-                tiles[r][c] = EntityFactory.createTile(' ', c, r);
+                tiles[r][c] = EntityFactory.createTile(' ', c, r, theme);
             }
         }
     }

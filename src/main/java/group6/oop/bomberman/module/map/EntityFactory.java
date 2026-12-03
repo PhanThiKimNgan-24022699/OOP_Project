@@ -8,22 +8,22 @@ public class EntityFactory {
     private EntityFactory() {
     }
 
-    public static StaticObj createTile(char ch, int c, int r) {
+    public static StaticObj createTile(char ch, int c, int r, ThemeFactory theme) {
         switch (ch) {
             case '#':
-                return new Wall(c, r);
+                return theme.createWall(c, r);
             case '*':
-                return new Brick(c, r);
+                return theme.createBrick(c, r);
             case 'x':
-                return brickWith(new Portal(c, r), c, r);
+                return brickWith(theme, new Portal(c, r), c, r);
             case 's':
-                return brickWith(new SpeedItem(c, r), c, r);
+                return brickWith(theme, new SpeedItem(c, r), c, r);
             case 'f':
-                return brickWith(new FlameItem(c, r), c, r);
+                return brickWith(theme, new FlameItem(c, r), c, r);
             case 'b':
-                return brickWith(new BombItem(c, r), c, r);
+                return brickWith(theme, new BombItem(c, r), c, r);
             default:
-                return new Grass(c, r);
+                return theme.createGrass(c, r);
         }
     }
 
@@ -38,8 +38,8 @@ public class EntityFactory {
         }
     }
 
-    private static Brick brickWith(StaticObj hidden, int c, int r) {
-        Brick b = new Brick(c, r);
+    private static Brick brickWith(ThemeFactory theme, StaticObj hidden, int c, int r) {
+        Brick b = theme.createBrick(c, r);
         b.setHidden(hidden);
         return b;
     }

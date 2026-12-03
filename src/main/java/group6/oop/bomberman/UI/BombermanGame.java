@@ -1,30 +1,31 @@
 package group6.oop.bomberman.UI;
 
-import javafx.scene.text.Text;
 import group6.oop.bomberman.component.Direction;
 import group6.oop.bomberman.component.GameObj;
 import group6.oop.bomberman.component.StaticObj;
 import group6.oop.bomberman.model.*;
-import group6.oop.bomberman.module.map.Map;
+import group6.oop.bomberman.module.map.*;
 import group6.oop.bomberman.util.Leaderboard;
 import group6.oop.bomberman.util.ScoreEntry;
 import group6.oop.bomberman.util.SoundManager;
-import javafx.animation.Animation;
-import javafx.animation.AnimationTimer;
-import javafx.animation.PauseTransition;
-import javafx.animation.ScaleTransition;
+import javafx.animation.*;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.effect.BlurType;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -35,11 +36,13 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.text.Font;
+import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -82,6 +85,11 @@ public class BombermanGame extends Application {
     private void showMenu() {
         Text title = new Text("BOMBERMAN");
         title.getStyleClass().add("game-title-text");
+        DropShadow whiteOutline = new DropShadow(BlurType.GAUSSIAN, Color.WHITE, 10, 1.0, 0, 0);
+        DropShadow darkShadow = new DropShadow(BlurType.GAUSSIAN, Color.rgb(40, 10, 0, 0.7), 18, 0.3, 0, 10);
+        darkShadow.setInput(whiteOutline);
+        title.setEffect(darkShadow);
+
 
         ScaleTransition pulse = new ScaleTransition(Duration.seconds(1.2), title);
         pulse.setFromX(1.0);
@@ -96,7 +104,7 @@ public class BombermanGame extends Application {
         levelButtons.setAlignment(Pos.CENTER);
 
         String[] doKho = {"Dễ", "Vừa", "Khó"};
-
+        ThemeFactory[] themes = {new GrassTheme(), new DesertTheme(), new SnowTheme()};
         for (int i = 1; i <= MAX_LEVEL; i++) {
             int level = i;
 
@@ -106,7 +114,9 @@ public class BombermanGame extends Application {
             Label ten = new Label(i <= doKho.length ? doKho[i - 1] : "");
             ten.getStyleClass().add("level-label");
 
-            VBox noiDung = new VBox(2, so, ten);
+            Canvas preview = createThemePreview(themes[Math.min(i, 3) - 1]);
+            StackPane hinh = new StackPane(preview, so);
+            VBox noiDung = new VBox(6, hinh, ten);
             noiDung.setAlignment(Pos.CENTER);
 
             Button b = new Button();
@@ -146,7 +156,25 @@ public class BombermanGame extends Application {
 
         StackPane.setAlignment(exitButton, Pos.TOP_LEFT);
         StackPane.setMargin(exitButton, new Insets(30));
+
+        InputStream mascotIn = getClass().getResourceAsStream("/images/mascot.png");
+        if (mascotIn != null) {
+            ImageView mascot = new ImageView(new Image(mascotIn));
+            mascot.setFitWidth(320);
+            mascot.setPreserveRatio(true);
+
+            TranslateTransition bounce = new TranslateTransition(Duration.seconds(0.7), mascot);
+            bounce.setByY(-25);
+            bounce.setAutoReverse(true);
+            bounce.setCycleCount(Animation.INDEFINITE);
+            bounce.play();
+
+            root.getChildren().add(mascot);
+            StackPane.setAlignment(mascot, Pos.BOTTOM_LEFT);
+            StackPane.setMargin(mascot, new Insets(0, 0, 180, 110));
+        }
     }
+
 
     private void drawMenuBackground(GraphicsContext gc) {
         double w = gc.getCanvas().getWidth();
@@ -179,6 +207,37 @@ public class BombermanGame extends Application {
 
         gc.setFill(Color.rgb(0, 0, 0, 0.15));
         gc.fillRect(0, 0, w, h);
+    }
+
+    private Canvas createThemePreview(ThemeFactory theme) {
+        Canvas preview = new Canvas(128, 96);
+        GraphicsContext gc = preview.getGraphicsContext2D();
+
+        char[][] layout = {
+                {'#', ' ', '*', ' '},
+                {' ', '#', ' ', '#'},
+                {'*', ' ', ' ', '*'}
+        };
+
+        for (int r = 0; r < layout.length; r++) {
+            for (int c = 0; c < layout[r].length; c++) {
+                StaticObj tile;
+                if (layout[r][c] == '#') {
+                    tile = theme.createWall(c, r);
+                } else if (layout[r][c] == '*') {
+                    tile = theme.createBrick(c, r);
+                } else {
+                    tile = theme.createGrass(c, r);
+                }
+                tile.render(gc);
+            }
+        }
+
+        Rectangle clip = new Rectangle(128, 96);
+        clip.setArcWidth(16);
+        clip.setArcHeight(16);
+        preview.setClip(clip);
+        return preview;
     }
 
     private void startGame(int level) {
@@ -612,12 +671,18 @@ public class BombermanGame extends Application {
     private StackPane showScreen(VBox content) {
         Rectangle2D screen = Screen.getPrimary().getBounds();
 
-        Canvas bg = new Canvas(
-                screen.getWidth(),
-                screen.getHeight()
-        );
-
-        drawMenuBackground(bg.getGraphicsContext2D());
+        Node bg;
+        InputStream in = getClass().getResourceAsStream("/images/menu_bg.png");
+        if (in != null) {
+            ImageView view = new ImageView(new Image(in));
+            view.setFitWidth(screen.getWidth());
+            view.setFitHeight(screen.getHeight());
+            bg = view;
+        } else {
+            Canvas canvas = new Canvas(screen.getWidth(), screen.getHeight());
+            drawMenuBackground(canvas.getGraphicsContext2D());
+            bg = canvas;
+        }
 
         content.setAlignment(Pos.CENTER);
 
