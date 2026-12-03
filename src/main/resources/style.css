@@ -1,5 +1,5 @@
 .menu-root {
-    -fx-background-color: radial-gradient(center 50% 40%, radius 80%, #2b2d6e, #0d0e24);
+    -fx-background-color: radial-gradient(center 50% 30%, radius 90%, #8fd8ff, #2f86d6);
 }
 
 .game-title {
@@ -68,6 +68,7 @@
 .exit-button:hover {
     -fx-background-color: #4a0d1f, linear-gradient(#ff8fa8, #e8365f);
 }
+
 .panel-title {
     -fx-font-family: "Arial";
     -fx-font-size: 22px;
@@ -114,6 +115,7 @@
     -fx-font-weight: bold;
     -fx-text-fill: white;
 }
+
 .vn-button {
     -fx-font-family: "Arial";
     -fx-font-weight: bold;
@@ -143,6 +145,7 @@
     -fx-text-fill: #ffd27f;
     -fx-font-weight: bold;
 }
+
 .corner-button {
     -fx-background-color: #ffd34d, linear-gradient(#6a4fe0, #3a248f);
     -fx-text-fill: #ffe9a8;
@@ -153,6 +156,7 @@
 .corner-button:hover {
     -fx-background-color: #ffd34d, linear-gradient(#8268f0, #4a30a8);
 }
+
 .corner-exit {
     -fx-background-color: #ffd1dc, linear-gradient(#ff6b8b, #d81b4a);
     -fx-text-fill: white;
@@ -160,4 +164,13 @@
 
 .corner-exit:hover {
     -fx-background-color: #ffd1dc, linear-gradient(#ff8fa8, #e8365f);
+}
+
+.game-title-text {
+    -fx-font-family: "Arial Black";
+    -fx-font-size: 96px;
+    -fx-fill: linear-gradient(to bottom, #fff36b, #ffb000 50%, #ff4d1a);
+    -fx-stroke: #5a1a00;
+    -fx-stroke-width: 5;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 12, 0.3, 0, 6);
 }

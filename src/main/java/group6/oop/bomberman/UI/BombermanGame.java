@@ -1,5 +1,6 @@
 package group6.oop.bomberman.UI;
 
+import javafx.scene.text.Text;
 import group6.oop.bomberman.component.Direction;
 import group6.oop.bomberman.component.GameObj;
 import group6.oop.bomberman.component.StaticObj;
@@ -79,8 +80,8 @@ public class BombermanGame extends Application {
     }
 
     private void showMenu() {
-        Label title = new Label("BOMBERMAN");
-        title.getStyleClass().add("game-title");
+        Text title = new Text("BOMBERMAN");
+        title.getStyleClass().add("game-title-text");
 
         ScaleTransition pulse = new ScaleTransition(Duration.seconds(1.2), title);
         pulse.setFromX(1.0);
@@ -176,7 +177,7 @@ public class BombermanGame extends Application {
 
         gc.restore();
 
-        gc.setFill(Color.rgb(15, 10, 50, 0.6));
+        gc.setFill(Color.rgb(0, 0, 0, 0.15));
         gc.fillRect(0, 0, w, h);
     }
 
@@ -205,7 +206,7 @@ public class BombermanGame extends Application {
 
         Canvas canvas = new Canvas(
                 screen.getWidth(),
-                screen.getHeight() - 40
+                screen.getHeight() - 60
         );
 
         GraphicsContext gc = canvas.getGraphicsContext2D();
