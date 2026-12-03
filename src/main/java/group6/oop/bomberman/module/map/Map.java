@@ -12,12 +12,22 @@ import java.util.Scanner;
 
 public class Map {
     private Portal portal;
+    private ThemeFactory theme = new GrassTheme();
     private int level, rows, cols;
     private StaticObj[][] tiles;
     private int playerCol, playerRow;
     private ArrayList<GameObj> objects = new ArrayList<>();
     private int score = 0;
     private Player player;
+    private ThemeFactory chooseTheme(int level) {
+        if (level == 2) {
+            return new DesertTheme();
+        }
+        if (level == 3) {
+            return new SnowTheme();
+        }
+        return new GrassTheme();
+    }
 
     public int countEnemies() {
         int dem = 0;
@@ -47,6 +57,7 @@ public class Map {
         rows = sc.nextInt();
         cols = sc.nextInt();
         sc.nextLine();
+        theme = chooseTheme(level);
 
         System.out.println("Man: " + level + ", so hang: " + rows + ", so cot: " + cols);
         tiles = new StaticObj[rows][cols];
@@ -64,39 +75,20 @@ public class Map {
                 } else {
                     ch = '#';
                 }
-                if (ch == '#') {
-                    tiles[r][c] = new Wall(c, r);
-                } else if (ch == '*') {
-                    tiles[r][c] = new Brick(c, r);
-                } else if (ch == 'x') {
-                    Brick b = new Brick(c, r);
-                    portal = new Portal(c, r);
-                    b.setHidden(portal);
-                    tiles[r][c] = b;
-                } else if (ch == 's') {
-                    Brick b = new Brick(c, r);
-                    b.setHidden(new SpeedItem(c, r));
-                    tiles[r][c] = b;
-                } else if (ch == 'f') {
-                    Brick b = new Brick(c, r);
-                    b.setHidden(new FlameItem(c, r));
-                    tiles[r][c] = b;
-                } else if (ch == 'b') {
-                    Brick b = new Brick(c, r);
-                    b.setHidden(new BombItem(c, r));
-                    tiles[r][c] = b;
-                } else if (ch == 'p') {
+                tiles[r][c] = EntityFactory.createTile(ch, c, r, theme);
+
+                Enemy enemy = EntityFactory.createEnemy(ch, c, r, this);
+                if (enemy != null) {
+                    objects.add(enemy);
+                }
+
+                if (ch == 'p') {
                     playerCol = c;
                     playerRow = r;
-                    tiles[r][c] = new Grass(c, r);
-                } else if (ch == '1') {
-                    tiles[r][c] = new Grass(c, r);
-                    objects.add(new Balloom(c, r, this));
-                } else if (ch == '2') {
-                    tiles[r][c] = new Grass(c, r);
-                    objects.add(new Oneal(c, r, this));
-                } else {
-                    tiles[r][c] = new Grass(c, r);
+                }
+
+                if (ch == 'x') {
+                    portal = (Portal) ((Brick) tiles[r][c]).getHidden();
                 }
             }
         }
@@ -192,6 +184,22 @@ public class Map {
         }
     }
 
+    private void checkItemPickup() {
+        if (player == null || player.isDead()) {
+            return;
+        }
+        int c = player.getCol();
+        int r = player.getRow();
+        StaticObj tile = getTile(c, r);
+        if (tile instanceof Item) {
+            Item item = (Item) tile;
+            item.applyEffect(player);
+            tiles[r][c] = EntityFactory.createTile(' ', c, r, theme);
+            score += 50;
+            SoundManager.getInstance().playPickup();
+        }
+    }
+
     public void render(GraphicsContext gc) {
 
         for (int r = 0; r < rows; r++) {
@@ -240,34 +248,22 @@ public class Map {
     }
 
     public void destroyBrick(int c, int r) {
+        if (r < 0 || r >= rows || c < 0 || c >= cols) {
+            return;
+        }
         if (tiles[r][c] instanceof Brick) {
             score += 10;
             Brick b = (Brick) tiles[r][c];
             if (b.getHidden() != null) {
                 tiles[r][c] = b.getHidden();
             } else {
-                tiles[r][c] = new Grass(c, r);
+                tiles[r][c] = EntityFactory.createTile(' ', c, r, theme);
             }
         }
     }
 
     public int getPlayerCol() {
         return playerCol;
-    }
-    private void checkItemPickup() {
-        if (player == null || player.isDead()) {
-            return;
-        }
-        int c = player.getCol();
-        int r = player.getRow();
-        StaticObj tile = getTile(c, r);
-        if (tile instanceof Item) {
-            Item item = (Item) tile;
-            item.applyEffect(player);
-            tiles[r][c] = new Grass(c, r);
-            score += 50;
-            SoundManager.getInstance().playPickup();
-        }
     }
 
     public int getPlayerRow() {
