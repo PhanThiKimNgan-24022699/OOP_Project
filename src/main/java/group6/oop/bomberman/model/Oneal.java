@@ -7,14 +7,14 @@ import group6.oop.bomberman.module.map.Map;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Queue;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.PriorityQueue;
 
 public class Oneal extends Enemy {
 
     private static final long MOVE_INTERVAL = 550_000_000L;
+    private static final int DANGER_COST = 1000;
 
     private static final int[] DX = {0, 0, -1, 1};
     private static final int[] DY = {-1, 1, 0, 0};
@@ -28,75 +28,62 @@ public class Oneal extends Enemy {
 
     public Oneal(int col, int row, Map map) {
         super(col, row, map, MOVE_INTERVAL);
-
         color = Color.PURPLE;
     }
 
     @Override
-    public void update() {
-
-        if (removed) {
-            return;
-        }
+    protected Direction chooseDirection() {
 
         Player player = map.getPlayer();
 
         if (player == null || player.isDead()) {
-            return;
+            return null;
         }
 
-        long now = System.nanoTime();
-
-        if (now >= nextMoveTime) {
-
-            chasePlayer(player);
-
-            nextMoveTime = now + moveInterval;
-        }
-    }
-
-    private void chasePlayer(Player player) {
-
-        int startCol = getCol();
-        int startRow = getRow();
+        int startCol = (int) Math.round(x / TILE_SIZE);
+        int startRow = (int) Math.round(y / TILE_SIZE);
 
         int targetCol = player.getCol();
         int targetRow = player.getRow();
 
         if (startCol == targetCol && startRow == targetRow) {
-            return;
+            return null;
         }
 
         int rows = map.getRows();
         int cols = map.getCols();
 
-        boolean[][] visited = new boolean[rows][cols];
+        boolean[][] danger = createDangerMap();
+
+        int[][] distance = new int[rows][cols];
 
         Direction[][] firstDirection = new Direction[rows][cols];
 
-        Queue<int[]> queue = new ArrayDeque<>();
+        for (int[] line : distance) {
+            Arrays.fill(line, Integer.MAX_VALUE);
+        }
 
-        queue.add(new int[]{startCol, startRow});
+        PriorityQueue<Node> queue = new PriorityQueue<>(
+                Comparator.comparingInt(node -> node.cost)
+        );
 
-        visited[startRow][startCol] = true;
+        distance[startRow][startCol] = 0;
+
+        queue.add(new Node(startCol, startRow, 0));
 
         while (!queue.isEmpty()) {
 
-            int[] current = queue.poll();
+            Node current = queue.poll();
 
-            int col = current[0];
-            int row = current[1];
+            int col = current.col;
+            int row = current.row;
+
+            if (current.cost != distance[row][col]) {
+                continue;
+            }
 
             if (col == targetCol && row == targetRow) {
-
-                Direction direction =
-                        firstDirection[row][col];
-
-                if (direction != null) {
-                    moveOneStep(direction);
-                }
-
-                return;
+                return firstDirection[row][col];
             }
 
             for (int i = 0; i < 4; i++) {
@@ -109,44 +96,100 @@ public class Oneal extends Enemy {
                     continue;
                 }
 
-                if (visited[nextRow][nextCol]) {
+                boolean isPlayerCell =
+                        nextCol == targetCol && nextRow == targetRow;
+
+                if (!isPlayerCell
+                        && !canMoveTo(nextCol, nextRow)) {
                     continue;
                 }
 
-                boolean isPlayerCell = nextCol == targetCol && nextRow == targetRow;
+                int moveCost = 1;
 
-                if (!isPlayerCell && !canMoveTo(nextCol, nextRow)) {
-                    continue;
+                if (danger[nextRow][nextCol]) {
+                    moveCost += DANGER_COST;
                 }
 
-                visited[nextRow][nextCol] = true;
+                int newCost = current.cost + moveCost;
 
-                if (col == startCol && row == startRow) {
+                if (newCost < distance[nextRow][nextCol]) {
 
-                    firstDirection[nextRow][nextCol] =
-                            DIRECTIONS[i];
+                    distance[nextRow][nextCol] = newCost;
 
-                } else {
+                    if (col == startCol && row == startRow) {
+                        firstDirection[nextRow][nextCol] =
+                                DIRECTIONS[i];
+                    } else {
+                        firstDirection[nextRow][nextCol] =
+                                firstDirection[row][col];
+                    }
 
-                    firstDirection[nextRow][nextCol] =
-                            firstDirection[row][col];
+                    queue.add(new Node(
+                            nextCol,
+                            nextRow,
+                            newCost
+                    ));
                 }
-
-                queue.add(new int[]{nextCol, nextRow});
             }
         }
 
+        return null;
     }
 
-    private void moveOneStep(Direction direction) {
+    private boolean[][] createDangerMap() {
 
-        int nextCol = getCol() + direction.getDx();
-        int nextRow = getRow() + direction.getDy();
+        int rows = map.getRows();
+        int cols = map.getCols();
 
-        if (canMoveTo(nextCol, nextRow)) {
+        boolean[][] danger = new boolean[rows][cols];
 
-            x = nextCol * TILE_SIZE;
-            y = nextRow * TILE_SIZE;
+        for (GameObj obj : map.getObjects()) {
+
+            if (obj.isRemoved()) {
+                continue;
+            }
+
+            int col = obj.getCol();
+            int row = obj.getRow();
+
+            if (obj instanceof Bomb) {
+
+                markDanger(danger, col, row);
+
+                for (int i = 0; i < 4; i++) {
+
+                    int nextCol = col + DX[i];
+                    int nextRow = row + DY[i];
+
+                    if (nextCol < 0 || nextCol >= cols
+                            || nextRow < 0 || nextRow >= rows) {
+                        continue;
+                    }
+
+                    StaticObj tile = map.getTile(nextCol, nextRow);
+
+                    if (tile instanceof Wall) {
+                        continue;
+                    }
+
+                    markDanger(danger, nextCol, nextRow);
+                }
+            }
+
+            if (obj instanceof Flame) {
+                markDanger(danger, col, row);
+            }
+        }
+
+        return danger;
+    }
+
+    private void markDanger(boolean[][] danger, int col, int row) {
+
+        if (row >= 0 && row < danger.length
+                && col >= 0 && col < danger[0].length) {
+
+            danger[row][col] = true;
         }
     }
 
@@ -171,5 +214,18 @@ public class Oneal extends Enemy {
 
         gc.fillOval(x + 10, y + 11, 3, 3);
         gc.fillOval(x + 21, y + 11, 3, 3);
+    }
+
+    private static class Node {
+
+        private final int col;
+        private final int row;
+        private final int cost;
+
+        private Node(int col, int row, int cost) {
+            this.col = col;
+            this.row = row;
+            this.cost = cost;
+        }
     }
 }

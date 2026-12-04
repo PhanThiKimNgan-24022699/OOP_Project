@@ -127,36 +127,50 @@ public class Map {
     }
 
 
+
     private void handleFlameCollisions() {
+
         if (player == null || player.isDead()) {
             return;
         }
 
         for (GameObj obj : new ArrayList<>(objects)) {
+
             if (!(obj instanceof Flame) || obj.isRemoved()) {
                 continue;
             }
 
             Flame flame = (Flame) obj;
 
-            if (flame.collidesWith(player)) {
+            int flameCol = flame.getCol();
+            int flameRow = flame.getRow();
+
+            if (player.getCol() == flameCol
+                    && player.getRow() == flameRow) {
+
                 if (flame.markHit(player)) {
                     player.takeDamage();
                 }
             }
 
             for (GameObj target : new ArrayList<>(objects)) {
+
                 if (!(target instanceof Enemy) || target.isRemoved()) {
                     continue;
                 }
 
                 Enemy enemy = (Enemy) target;
 
-                if (flame.collidesWith(enemy)) {
+                if (enemy.getCol() == flameCol
+                        && enemy.getRow() == flameRow) {
+
                     if (flame.markHit(enemy)) {
+
                         enemy.takeDamage();
+
                         if (enemy.isRemoved()) {
                             score += 100;
+
                             System.out.println(
                                     enemy.getClass().getSimpleName()
                                             + " đã bị tiêu diệt!"
