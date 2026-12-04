@@ -20,9 +20,8 @@ public abstract class Item extends StaticObj {
     protected Image icon;
     @Override
     public void render(GraphicsContext gc) {
-        Image ground = load("grass.png");           // vẽ nền cỏ bên dưới
         if (ground != null) {
-            gc.drawImage(ground, x, y, TILE_SIZE, TILE_SIZE);
+            ground.render(gc);
         } else {
             gc.setFill(Color.web("#7cc63f"));
             gc.fillRect(x, y, TILE_SIZE, TILE_SIZE);

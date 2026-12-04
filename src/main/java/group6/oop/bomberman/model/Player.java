@@ -30,6 +30,16 @@ public class Player extends PlayerObj {
     private int flameRange = 1;
     private long moveInterval = 180_000_000L;
 
+    private static final int MAX_HEALTH = 3;
+
+    // Khiên: chặn 1 lần trúng đòn
+    private boolean hasShield = false;                        // đang có khiên không
+    private long shieldBrokenAt = 0;                          // thời điểm khiên vỡ (nano giây)
+    private static final long SHIELD_GRACE = 1_000_000_000L;  // bất tử 1 giây sau khi vỡ
+
+    // Giày nhảy
+    private int jumpCharges = 0;                              // số lượt nhảy còn lại
+
     public Player(int col, int row) {
         super(col, row, 1);
 
@@ -263,14 +273,19 @@ public class Player extends PlayerObj {
     }
 
     public void takeDamage() {
-
         if (isDead()) {
             return;
         }
 
         long now = System.nanoTime();
 
+        // Vừa mất máu chưa quá 1 giây: đang bất tử, bỏ qua (không tốn khiên)
         if (now - lastDamageTime < INVULNERABLE_TIME) {
+            return;
+        }
+
+        // Có khiên thì khiên chịu đòn thay
+        if (blockDamage()) {
             return;
         }
 
@@ -301,6 +316,12 @@ public class Player extends PlayerObj {
         }
     }
 
+    public void increaseHealth() {
+        if (health < MAX_HEALTH) {
+            health++;
+        }
+    }
+
     public void increaseBombCount() {
         bombCount++;
     }
@@ -309,12 +330,40 @@ public class Player extends PlayerObj {
         flameRange++;
     }
 
+
     public int getBombCount() {
         return bombCount;
     }
 
     public int getFlameRange() {
         return flameRange;
+    }
+
+    public void giveShield() {
+        hasShield = true;
+    }
+
+    public boolean hasShield() {
+        return hasShield;
+    }
+
+    // Trả về true nếu lần trúng đòn này bị chặn (không mất máu)
+    public boolean blockDamage() {
+        long now = System.nanoTime();
+
+        // Khiên vừa vỡ chưa quá 1 giây thì vẫn được bảo vệ
+        if (shieldBrokenAt != 0 && now - shieldBrokenAt < SHIELD_GRACE) {
+            return true;
+        }
+
+        // Có khiên: dùng khiên, khiên vỡ
+        if (hasShield) {
+            hasShield = false;
+            shieldBrokenAt = now;
+            return true;
+        }
+
+        return false;   // không có khiên, mất máu như bình thường
     }
 
     public long getMoveInterval() {
@@ -377,5 +426,25 @@ public class Player extends PlayerObj {
                 gc.fillOval(x + 21, y + 20, 4, 4);
                 break;
         }
+    }
+
+    public void addJumps(int n) {
+        jumpCharges += n;
+    }
+
+    public int getJumpCharges() {
+        return jumpCharges;
+    }
+
+    public void useJump() {
+        if (jumpCharges > 0) {
+            jumpCharges--;
+        }
+    }
+
+    // Đặt nhân vật thẳng tới ô (col, row)
+    public void jumpTo(int col, int row) {
+        x = col * TILE_SIZE;
+        y = row * TILE_SIZE;
     }
 }
