@@ -301,6 +301,14 @@ public class Player extends PlayerObj {
         }
     }
 
+    private static final int MAX_HEALTH = 3;
+
+    public void increaseHealth() {
+        if (health < MAX_HEALTH) {
+            health++;
+        }
+    }
+
     public void increaseBombCount() {
         bombCount++;
     }

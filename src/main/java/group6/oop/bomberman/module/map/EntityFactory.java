@@ -22,6 +22,8 @@ public class EntityFactory {
                 return brickWith(theme, new FlameItem(c, r), c, r);
             case 'b':
                 return brickWith(theme, new BombItem(c, r), c, r);
+            case 'h':
+                return brickWith(theme, new HeartItem(c, r), c, r);
             default:
                 return theme.createGrass(c, r);
         }
