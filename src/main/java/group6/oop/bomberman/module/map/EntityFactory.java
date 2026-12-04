@@ -16,10 +16,9 @@ public class EntityFactory {
                 return theme.createBrick(c, r);
             case 'x':
                 return brickWith(theme, new Portal(c, r), c, r);
-            case 's':
-                return brickWith(theme, new SpeedItem(c, r), c, r);
-            case 'f':
-                return brickWith(theme, new FlameItem(c, r), c, r);
+            case 'j':
+                return brickWith(theme, new JumpItem(c, r), c, r);
+            case 'k': return brickWith(theme, new ShieldItem(c, r), c, r);   // k = khiên
             case 'b':
                 return brickWith(theme, new BombItem(c, r), c, r);
             case 'h':
@@ -41,6 +40,7 @@ public class EntityFactory {
     }
 
     private static Brick brickWith(ThemeFactory theme, StaticObj hidden, int c, int r) {
+        hidden.setGround(theme.createGrass(c, r));
         Brick b = theme.createBrick(c, r);
         b.setHidden(hidden);
         return b;

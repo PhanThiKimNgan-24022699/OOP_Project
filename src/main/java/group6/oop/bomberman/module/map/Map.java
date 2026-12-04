@@ -19,6 +19,7 @@ public class Map {
     private ArrayList<GameObj> objects = new ArrayList<>();
     private int score = 0;
     private Player player;
+
     private ThemeFactory chooseTheme(int level) {
         if (level == 2) {
             return new DesertTheme();
@@ -127,7 +128,6 @@ public class Map {
     }
 
 
-
     private void handleFlameCollisions() {
 
         if (player == null || player.isDead()) {
@@ -170,6 +170,7 @@ public class Map {
 
                         if (enemy.isRemoved()) {
                             score += 100;
+                            SoundManager.getInstance().playEnemyDie();
 
                             System.out.println(
                                     enemy.getClass().getSimpleName()
@@ -273,6 +274,7 @@ public class Map {
             } else {
                 tiles[r][c] = EntityFactory.createTile(' ', c, r, theme);
             }
+            SoundManager.getInstance().playBrickBreak();
         }
     }
 
