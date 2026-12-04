@@ -37,26 +37,74 @@ public class Oneal extends Enemy {
         Player player = map.getPlayer();
 
         if (player == null || player.isDead()) {
-            return null;
+            return super.chooseDirection();
         }
 
-        int startCol = (int) Math.round(x / TILE_SIZE);
-        int startRow = (int) Math.round(y / TILE_SIZE);
+        int startCol = getCol();
+        int startRow = getRow();
 
         int targetCol = player.getCol();
         int targetRow = player.getRow();
 
-        if (startCol == targetCol && startRow == targetRow) {
+        if (startCol < 0 || startCol >= map.getCols()
+                || startRow < 0 || startRow >= map.getRows()) {
             return null;
         }
+
+        boolean[][] danger = createDangerMap();
+
+        SearchData data = searchReachable(startCol, startRow, danger);
+
+        // Ưu tiên thoát hiểm nếu Oneal đang nằm trong vùng nguy hiểm.
+        if (danger[startRow][startCol]) {
+            Direction escape = findEscapeDirection(data, danger, player);
+
+            if (escape != null) {
+                return escape;
+            }
+        }
+
+        // Không nguy hiểm: tìm đường đến Player.
+        Direction chase = findPathToPlayer(
+                data,
+                targetCol,
+                targetRow
+        );
+
+        if (chase != null) {
+            return chase;
+        }
+
+        // Không tìm được đường đến Player: tìm đường an toàn khác.
+        Direction fallback = findFarthestDirection(
+                data,
+                danger,
+                player,
+                true
+        );
+
+        if (fallback != null) {
+            return fallback;
+        }
+
+        // Không còn ô an toàn: chọn hướng có thể đi được.
+        return findFarthestDirection(
+                data,
+                danger,
+                player,
+                false
+        );
+    }
+
+    private SearchData searchReachable(
+            int startCol,
+            int startRow,
+            boolean[][] danger) {
 
         int rows = map.getRows();
         int cols = map.getCols();
 
-        boolean[][] danger = createDangerMap();
-
         int[][] distance = new int[rows][cols];
-
         Direction[][] firstDirection = new Direction[rows][cols];
 
         for (int[] line : distance) {
@@ -68,7 +116,6 @@ public class Oneal extends Enemy {
         );
 
         distance[startRow][startCol] = 0;
-
         queue.add(new Node(startCol, startRow, 0));
 
         while (!queue.isEmpty()) {
@@ -82,10 +129,6 @@ public class Oneal extends Enemy {
                 continue;
             }
 
-            if (col == targetCol && row == targetRow) {
-                return firstDirection[row][col];
-            }
-
             for (int i = 0; i < 4; i++) {
 
                 int nextCol = col + DX[i];
@@ -96,11 +139,7 @@ public class Oneal extends Enemy {
                     continue;
                 }
 
-                boolean isPlayerCell =
-                        nextCol == targetCol && nextRow == targetRow;
-
-                if (!isPlayerCell
-                        && !canMoveTo(nextCol, nextRow)) {
+                if (!canMoveTo(nextCol, nextRow)) {
                     continue;
                 }
 
@@ -117,8 +156,7 @@ public class Oneal extends Enemy {
                     distance[nextRow][nextCol] = newCost;
 
                     if (col == startCol && row == startRow) {
-                        firstDirection[nextRow][nextCol] =
-                                DIRECTIONS[i];
+                        firstDirection[nextRow][nextCol] = DIRECTIONS[i];
                     } else {
                         firstDirection[nextRow][nextCol] =
                                 firstDirection[row][col];
@@ -133,7 +171,100 @@ public class Oneal extends Enemy {
             }
         }
 
-        return null;
+        return new SearchData(distance, firstDirection);
+    }
+
+    private Direction findEscapeDirection(
+            SearchData data,
+            boolean[][] danger,
+            Player player) {
+
+        int bestCost = Integer.MAX_VALUE;
+        Direction bestDirection = null;
+
+        for (int row = 0; row < map.getRows(); row++) {
+            for (int col = 0; col < map.getCols(); col++) {
+
+                Direction direction = data.firstDirection[row][col];
+
+                if (direction == null || danger[row][col]) {
+                    continue;
+                }
+
+                if (data.distance[row][col] < bestCost) {
+                    bestCost = data.distance[row][col];
+                    bestDirection = direction;
+                }
+            }
+        }
+
+        if (bestDirection != null) {
+            return bestDirection;
+        }
+
+        return findFarthestDirection(
+                data,
+                danger,
+                player,
+                false
+        );
+    }
+
+    private Direction findPathToPlayer(
+            SearchData data,
+            int targetCol,
+            int targetRow) {
+
+        if (targetRow < 0 || targetRow >= map.getRows()
+                || targetCol < 0 || targetCol >= map.getCols()) {
+            return null;
+        }
+
+        return data.firstDirection[targetRow][targetCol];
+    }
+
+    private Direction findFarthestDirection(
+            SearchData data,
+            boolean[][] danger,
+            Player player,
+            boolean safeOnly) {
+
+        int bestPlayerDistance = Integer.MIN_VALUE;
+        int bestCost = Integer.MAX_VALUE;
+
+        Direction bestDirection = null;
+
+        for (int row = 0; row < map.getRows(); row++) {
+            for (int col = 0; col < map.getCols(); col++) {
+
+                Direction direction = data.firstDirection[row][col];
+
+                if (direction == null) {
+                    continue;
+                }
+
+                if (safeOnly && danger[row][col]) {
+                    continue;
+                }
+
+                int playerDistance =
+                        Math.abs(col - player.getCol())
+                                + Math.abs(row - player.getRow());
+
+                int cost = data.distance[row][col];
+
+                if (playerDistance > bestPlayerDistance
+                        || (playerDistance == bestPlayerDistance
+                        && cost < bestCost)) {
+
+                    bestPlayerDistance = playerDistance;
+                    bestCost = cost;
+                    bestDirection = direction;
+                }
+            }
+        }
+
+        return bestDirection;
     }
 
     private boolean[][] createDangerMap() {
@@ -184,7 +315,10 @@ public class Oneal extends Enemy {
         return danger;
     }
 
-    private void markDanger(boolean[][] danger, int col, int row) {
+    private void markDanger(
+            boolean[][] danger,
+            int col,
+            int row) {
 
         if (row >= 0 && row < danger.length
                 && col >= 0 && col < danger[0].length) {
@@ -214,6 +348,20 @@ public class Oneal extends Enemy {
 
         gc.fillOval(x + 10, y + 11, 3, 3);
         gc.fillOval(x + 21, y + 11, 3, 3);
+    }
+
+    private static class SearchData {
+
+        private final int[][] distance;
+        private final Direction[][] firstDirection;
+
+        private SearchData(
+                int[][] distance,
+                Direction[][] firstDirection) {
+
+            this.distance = distance;
+            this.firstDirection = firstDirection;
+        }
     }
 
     private static class Node {
