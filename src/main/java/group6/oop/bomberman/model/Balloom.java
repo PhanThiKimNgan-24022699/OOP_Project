@@ -10,7 +10,7 @@ public class Balloom extends Bot {
         super(col, row, map);
 
         this.moveInterval = 800_000_000L;
-        this.nextMoveTime = System.nanoTime() + moveInterval;
+        this.moveSpeed = TILE_SIZE * 1_000_000_000.0 / moveInterval;
     }
 
     @Override

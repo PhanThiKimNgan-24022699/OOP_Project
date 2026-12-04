@@ -19,6 +19,7 @@ public class Map {
     private ArrayList<GameObj> objects = new ArrayList<>();
     private int score = 0;
     private Player player;
+
     private ThemeFactory chooseTheme(int level) {
         if (level == 2) {
             return new DesertTheme();
@@ -128,35 +129,49 @@ public class Map {
 
 
     private void handleFlameCollisions() {
+
         if (player == null || player.isDead()) {
             return;
         }
 
         for (GameObj obj : new ArrayList<>(objects)) {
+
             if (!(obj instanceof Flame) || obj.isRemoved()) {
                 continue;
             }
 
             Flame flame = (Flame) obj;
 
-            if (flame.collidesWith(player)) {
+            int flameCol = flame.getCol();
+            int flameRow = flame.getRow();
+
+            if (player.getCol() == flameCol
+                    && player.getRow() == flameRow) {
+
                 if (flame.markHit(player)) {
                     player.takeDamage();
                 }
             }
 
             for (GameObj target : new ArrayList<>(objects)) {
+
                 if (!(target instanceof Enemy) || target.isRemoved()) {
                     continue;
                 }
 
                 Enemy enemy = (Enemy) target;
 
-                if (flame.collidesWith(enemy)) {
+                if (enemy.getCol() == flameCol
+                        && enemy.getRow() == flameRow) {
+
                     if (flame.markHit(enemy)) {
+
                         enemy.takeDamage();
+
                         if (enemy.isRemoved()) {
                             score += 100;
+                            SoundManager.getInstance().playEnemyDie();
+
                             System.out.println(
                                     enemy.getClass().getSimpleName()
                                             + " đã bị tiêu diệt!"
@@ -259,6 +274,7 @@ public class Map {
             } else {
                 tiles[r][c] = EntityFactory.createTile(' ', c, r, theme);
             }
+            SoundManager.getInstance().playBrickBreak();
         }
     }
 

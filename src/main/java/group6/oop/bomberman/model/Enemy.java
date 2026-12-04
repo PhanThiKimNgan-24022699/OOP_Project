@@ -16,16 +16,26 @@ public abstract class Enemy extends GameObj {
     protected Random random = new Random();
 
     protected long moveInterval;
-    protected long nextMoveTime;
+    protected long lastUpdateTime;
 
     protected int health = 1;
+
+    private Direction currentDirection;
+
+    private double targetX;
+    private double targetY;
+
+    protected double moveSpeed;
 
     public Enemy(int col, int row, Map map, long moveInterval) {
         super(col, row);
 
         this.map = map;
         this.moveInterval = moveInterval;
-        this.nextMoveTime = System.nanoTime() + moveInterval;
+        this.moveSpeed = TILE_SIZE * 1_000_000_000.0 / moveInterval;
+
+        this.targetX = x;
+        this.targetY = y;
     }
 
     @Override
@@ -37,13 +47,67 @@ public abstract class Enemy extends GameObj {
 
         long now = System.nanoTime();
 
-        if (now >= nextMoveTime) {
-            moveRandomly();
-            nextMoveTime = now + moveInterval;
+        if (lastUpdateTime == 0) {
+            lastUpdateTime = now;
+            return;
+        }
+
+        long elapsed = Math.min(now - lastUpdateTime, 50_000_000L);
+        lastUpdateTime = now;
+
+        if (currentDirection == null) {
+            chooseNextDirection();
+        }
+
+        if (currentDirection == null) {
+            return;
+        }
+
+        double distance = moveSpeed * elapsed / 1_000_000_000.0;
+
+        double remainingX = targetX - x;
+        double remainingY = targetY - y;
+
+        double remainingDistance = Math.abs(remainingX) + Math.abs(remainingY);
+
+        if (distance >= remainingDistance) {
+            x = targetX;
+            y = targetY;
+            currentDirection = null;
+        } else {
+            x += Math.signum(remainingX) * distance;
+            y += Math.signum(remainingY) * distance;
         }
     }
 
-    protected void moveRandomly() {
+    private void chooseNextDirection() {
+
+        int col = (int) Math.round(x / TILE_SIZE);
+        int row = (int) Math.round(y / TILE_SIZE);
+
+        x = col * TILE_SIZE;
+        y = row * TILE_SIZE;
+
+        Direction direction = chooseDirection();
+
+        if (direction == null) {
+            return;
+        }
+
+        int nextCol = col + direction.getDx();
+        int nextRow = row + direction.getDy();
+
+        if (!canMoveTo(nextCol, nextRow)) {
+            return;
+        }
+
+        targetX = nextCol * TILE_SIZE;
+        targetY = nextRow * TILE_SIZE;
+
+        currentDirection = direction;
+    }
+
+    protected Direction chooseDirection() {
 
         List<Direction> directions = new ArrayList<>();
 
@@ -54,32 +118,30 @@ public abstract class Enemy extends GameObj {
 
         Collections.shuffle(directions, random);
 
+        int col = (int) Math.round(x / TILE_SIZE);
+        int row = (int) Math.round(y / TILE_SIZE);
+
         for (Direction direction : directions) {
 
-            int nextCol = getCol() + direction.getDx();
-            int nextRow = getRow() + direction.getDy();
+            int nextCol = col + direction.getDx();
+            int nextRow = row + direction.getDy();
 
             if (canMoveTo(nextCol, nextRow)) {
-
-                x = nextCol * TILE_SIZE;
-                y = nextRow * TILE_SIZE;
-
-                return;
+                return direction;
             }
         }
+
+        return null;
     }
 
     protected boolean canMoveTo(int col, int row) {
 
         StaticObj tile = map.getTile(col, row);
 
-        if (tile == null) {
+        if (tile == null || !tile.isPassable()) {
             return false;
         }
 
-        if (!tile.isPassable()) {
-            return false;
-        }
         for (GameObj obj : map.getObjects()) {
 
             if (obj == this || obj.isRemoved()) {

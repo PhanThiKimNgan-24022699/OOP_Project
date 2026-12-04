@@ -174,3 +174,49 @@
     -fx-stroke: #4a1200;
     -fx-stroke-width: 6;
 }
+.menu-button {
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-font-size: 26px;
+    -fx-text-fill: white;
+    -fx-pref-width: 360;
+    -fx-padding: 14 0;
+    -fx-background-insets: 0, 4;
+    -fx-background-radius: 40, 36;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 8, 0.3, 0, 5);
+}
+
+.menu-button:hover {
+    -fx-scale-x: 1.07;
+    -fx-scale-y: 1.07;
+}
+
+.btn-start {
+    -fx-background-color: #8a4a00, linear-gradient(#ffe066, #ff9f1a);
+    -fx-text-fill: #5a2a00;
+}
+
+.btn-guide {
+    -fx-background-color: #0d3f7a, linear-gradient(#6cc4ff, #1f7ae0);
+}
+
+.btn-top {
+    -fx-background-color: #3a1d7a, linear-gradient(#a98bff, #6a3fe0);
+}
+
+.btn-exit {
+    -fx-background-color: #6a0d1f, linear-gradient(#ff7b8f, #e0283f);
+}
+
+.banner {
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-font-size: 40px;
+    -fx-text-fill: white;
+    -fx-background-color: #7a3a00, linear-gradient(#ffc04d, #ff8a00);
+    -fx-background-insets: 0, 4;
+    -fx-background-radius: 22, 18;
+    -fx-padding: 12 56;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 10, 0.3, 0, 6);
+}
