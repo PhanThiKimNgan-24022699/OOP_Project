@@ -71,6 +71,8 @@ public class BombermanGame extends Application {
 
     private KeyCode heldMovementKey = null;
 
+    private Direction lastDir = Direction.DOWN;
+
     private long lastFrameTime = 0;
 
     @Override
@@ -82,14 +84,14 @@ public class BombermanGame extends Application {
         stage.show();
     }
 
-    private void showMenu() {
+    private Text createTitle() {
         Text title = new Text("BOMBERMAN");
         title.getStyleClass().add("game-title-text");
+
         DropShadow whiteOutline = new DropShadow(BlurType.GAUSSIAN, Color.WHITE, 10, 1.0, 0, 0);
         DropShadow darkShadow = new DropShadow(BlurType.GAUSSIAN, Color.rgb(40, 10, 0, 0.7), 18, 0.3, 0, 10);
         darkShadow.setInput(whiteOutline);
         title.setEffect(darkShadow);
-
 
         ScaleTransition pulse = new ScaleTransition(Duration.seconds(1.2), title);
         pulse.setFromX(1.0);
@@ -100,9 +102,61 @@ public class BombermanGame extends Application {
         pulse.setCycleCount(Animation.INDEFINITE);
         pulse.play();
 
+        return title;
+    }
+
+    private void addMascot(StackPane root) {
+        InputStream mascotIn = getClass().getResourceAsStream("/images/mascot.png");
+        if (mascotIn == null) {
+            return;
+        }
+
+        ImageView mascot = new ImageView(new Image(mascotIn));
+        mascot.setFitWidth(320);
+        mascot.setPreserveRatio(true);
+
+        TranslateTransition bounce = new TranslateTransition(Duration.seconds(0.7), mascot);
+        bounce.setByY(-25);
+        bounce.setAutoReverse(true);
+        bounce.setCycleCount(Animation.INDEFINITE);
+        bounce.play();
+
+        root.getChildren().add(mascot);
+        StackPane.setAlignment(mascot, Pos.BOTTOM_LEFT);
+        StackPane.setMargin(mascot, new Insets(0, 0, 180, 110));
+    }
+    private void showMenu() {
+        Text title = createTitle();
+
+        Button start = menuButton("BẮT ĐẦU", "btn-start");
+        start.setOnAction(e -> showLevelSelect());
+
+        Button guide = menuButton("CÁCH CHƠI", "btn-guide");
+        guide.setOnAction(e -> showHowToPlay());
+
+        Button top = menuButton("BẢNG XẾP HẠNG", "btn-top");
+        top.setGraphic(trophyIcon());
+        top.setGraphicTextGap(12);
+        top.setOnAction(e -> showLeaderboard());
+
+        Button exit = menuButton("THOÁT", "btn-exit");
+        exit.setGraphic(exitIcon());
+        exit.setGraphicTextGap(12);
+        exit.setOnAction(e -> Platform.exit());
+
+        VBox buttons = new VBox(18, start, guide, top, exit);
+        buttons.setAlignment(Pos.CENTER);
+
+        StackPane root = showScreen(new VBox(50, title, buttons));
+        addMascot(root);
+    }
+
+    private void showLevelSelect() {
+        Label banner = new Label("CHỌN MÀN CHƠI");
+        banner.getStyleClass().add("banner");
+
         HBox levelButtons = new HBox(24);
         levelButtons.setAlignment(Pos.CENTER);
-
         String[] doKho = {"Dễ", "Vừa", "Khó"};
         ThemeFactory[] themes = {new GrassTheme(), new DesertTheme(), new SnowTheme()};
         for (int i = 1; i <= MAX_LEVEL; i++) {
@@ -123,58 +177,74 @@ public class BombermanGame extends Application {
             b.setGraphic(noiDung);
             b.getStyleClass().addAll("level-card", "level-" + Math.min(i, 3));
             b.setOnAction(e -> startGame(level));
-
             levelButtons.getChildren().add(b);
         }
 
-        Button exitButton = new Button("THOÁT");
-        exitButton.setGraphic(exitIcon());
-        exitButton.setGraphicTextGap(10);
-        exitButton.getStyleClass().addAll("game-button", "corner-button", "corner-exit");
-        exitButton.setOnAction(e -> Platform.exit());
-
-        Button topButton = new Button("TOP 10");
-        topButton.setGraphic(trophyIcon());
-        topButton.setGraphicTextGap(10);
-        topButton.getStyleClass().addAll("game-button", "corner-button");
-        topButton.setOnAction(e -> showLeaderboard());
-
-        Label panelTitle = new Label("CHỌN MÀN CHƠI");
-        panelTitle.getStyleClass().add("panel-title");
-
-        VBox panel = new VBox(25, panelTitle, levelButtons);
+        VBox panel = new VBox(levelButtons);
         panel.setAlignment(Pos.CENTER);
         panel.getStyleClass().add("menu-panel");
         panel.setMaxWidth(640);
 
-        StackPane root = showScreen(new VBox(50, title, panel));
+        Button back = menuButton("QUAY LẠI", "btn-exit");
+        back.setOnAction(e -> showMenu());
 
-        root.getChildren().addAll(topButton, exitButton);
-
-        StackPane.setAlignment(topButton, Pos.TOP_RIGHT);
-        StackPane.setMargin(topButton, new Insets(30));
-
-        StackPane.setAlignment(exitButton, Pos.TOP_LEFT);
-        StackPane.setMargin(exitButton, new Insets(30));
-
-        InputStream mascotIn = getClass().getResourceAsStream("/images/mascot.png");
-        if (mascotIn != null) {
-            ImageView mascot = new ImageView(new Image(mascotIn));
-            mascot.setFitWidth(320);
-            mascot.setPreserveRatio(true);
-
-            TranslateTransition bounce = new TranslateTransition(Duration.seconds(0.7), mascot);
-            bounce.setByY(-25);
-            bounce.setAutoReverse(true);
-            bounce.setCycleCount(Animation.INDEFINITE);
-            bounce.play();
-
-            root.getChildren().add(mascot);
-            StackPane.setAlignment(mascot, Pos.BOTTOM_LEFT);
-            StackPane.setMargin(mascot, new Insets(0, 0, 180, 110));
-        }
+        StackPane root = showScreen(new VBox(36, banner, panel, back));
+        addMascot(root);
     }
 
+    private void showHowToPlay() {
+        Label banner = new Label("CÁCH CHƠI");
+        banner.getStyleClass().add("banner");
+
+        GridPane table = new GridPane();
+        table.setHgap(28);
+        table.setVgap(14);
+        table.setAlignment(Pos.CENTER);
+
+        addGuideRow(table, 0, new Label("Mũi tên / W A S D"), "Di chuyển");
+        addGuideRow(table, 1, new Label("Phím cách"), "Đặt bom, nổ sau 2 giây");
+        addGuideRow(table, 2, new Label("E / Shift"), "Nhảy qua 1 ô tường (cần có giày)");
+        addGuideRow(table, 3, icon("item_speed.png"), "Giày: 3 lượt nhảy qua tường");
+        addGuideRow(table, 4, icon("item_bomb.png"), "Đặt thêm một quả bom");
+        addGuideRow(table, 5, icon("item_shield.png"), "Khiên: chặn 1 lần trúng quái hoặc lửa");
+        addGuideRow(table, 6, icon("item_heart.png"), "Hồi một mạng");
+        addGuideRow(table, 7, new Label("Mục tiêu"), "Diệt hết quái, tìm cổng dưới gạch, vào cổng để qua màn");
+
+        VBox panel = new VBox(table);
+        panel.setAlignment(Pos.CENTER);
+        panel.getStyleClass().add("menu-panel");
+        panel.setMaxWidth(760);
+
+        Button back = menuButton("QUAY LẠI", "btn-exit");
+        back.setOnAction(e -> showMenu());
+
+        showScreen(new VBox(30, banner, panel, back));
+    }
+
+    private void addGuideRow(GridPane table, int row, Node left, String text) {
+        left.getStyleClass().add("table-header");
+        Label right = new Label(text);
+        right.getStyleClass().add("table-cell");
+        table.add(left, 0, row);
+        table.add(right, 1, row);
+    }
+
+    private Node icon(String file) {
+        InputStream in = getClass().getResourceAsStream("/images/" + file);
+        if (in == null) {
+            return new Label("?");
+        }
+        ImageView view = new ImageView(new Image(in));
+        view.setFitWidth(40);
+        view.setPreserveRatio(true);
+        return view;
+    }
+
+    private Button menuButton(String text, String colorClass) {
+        Button b = new Button(text);
+        b.getStyleClass().addAll("menu-button", colorClass);
+        return b;
+    }
 
     private void drawMenuBackground(GraphicsContext gc) {
         double w = gc.getCanvas().getWidth();
@@ -379,6 +449,7 @@ public class BombermanGame extends Application {
 
         pressedKeys.clear();
         heldMovementKey = null;
+        lastDir = Direction.DOWN;
     }
 
     private void checkLevelComplete() {
@@ -459,6 +530,8 @@ public class BombermanGame extends Application {
         gc.translate(0, HUD_HEIGHT);
 
         map.render(gc);
+        drawShieldAura(gc, player);
+        drawJumpBadge(gc, player);
 
         gc.restore();
 
@@ -530,6 +603,103 @@ public class BombermanGame extends Application {
 
         gc.restore();
     }
+    // Vòng sáng xanh nhấp nháy quanh nhân vật đang có khiên
+    private void drawShieldAura(GraphicsContext gc, Player p) {
+        if (p == null || p.isDead() || !p.hasShield()) {
+            return;
+        }
+
+        double t = System.nanoTime() / 1e9;            // thời gian tính bằng giây
+        double pulse = 0.5 + 0.5 * Math.sin(t * 6);     // dao động 0..1, khoảng 1 lần/giây
+        double size = GameObj.TILE_SIZE * (1.15 + 0.08 * pulse);
+        double cx = p.getX() + GameObj.TILE_SIZE / 2.0;
+        double cy = p.getY() + GameObj.TILE_SIZE / 2.0;
+
+        gc.setFill(Color.rgb(90, 200, 255, 0.18 + 0.12 * pulse));
+        gc.fillOval(cx - size / 2, cy - size / 2, size, size);
+
+        gc.setStroke(Color.rgb(170, 240, 255, 0.9));
+        gc.setLineWidth(2);
+        gc.strokeOval(cx - size / 2, cy - size / 2, size, size);
+    }
+
+    // Chấm cam ghi số lượt nhảy còn lại, ở góc dưới phải nhân vật
+    private void drawJumpBadge(GraphicsContext gc, Player p) {
+        if (p == null || p.isDead() || p.getJumpCharges() == 0) {
+            return;
+        }
+
+        double bx = p.getX() + GameObj.TILE_SIZE - 5;
+        double by = p.getY() + GameObj.TILE_SIZE - 5;
+
+        gc.setFill(Color.web("#ff9a2e"));
+        gc.fillOval(bx - 7, by - 7, 14, 14);
+
+        gc.setFill(Color.WHITE);
+        gc.setFont(Font.font("Arial Black", 9));
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.fillText(String.valueOf(p.getJumpCharges()), bx, by + 3);
+        gc.setTextAlign(TextAlignment.LEFT);
+    }
+
+    // Nhảy qua 1 ô tường/gạch theo hướng dir
+    private void tryJump(Player p, Direction dir) {
+        if (p.getJumpCharges() <= 0 || dir == null) {
+            return;
+        }
+
+        int dx = 0;
+        int dy = 0;
+        switch (dir) {
+            case UP:    dy = -1; break;
+            case DOWN:  dy = 1;  break;
+            case LEFT:  dx = -1; break;
+            case RIGHT: dx = 1;  break;
+            default:    return;
+        }
+
+        int col = p.getCol();
+        int row = p.getRow();
+        int midC = col + dx;          // ô phải nhảy qua
+        int midR = row + dy;
+        int toC = col + 2 * dx;       // ô đáp xuống
+        int toR = row + 2 * dy;
+
+        // Ô đáp nằm ngoài bản đồ
+        if (toC < 0 || toR < 0 || toC >= map.getCols() || toR >= map.getRows()) {
+            return;
+        }
+
+        // Ô trước mặt trống thì cứ đi bộ, không tốn lượt
+        if (!isSolid(map.getTile(midC, midR))) {
+            return;
+        }
+
+        // Ô đáp bị chặn (tường, gạch, bom)
+        if (isSolid(map.getTile(toC, toR)) || hasBombAt(toC, toR)) {
+            return;
+        }
+
+        p.jumpTo(toC, toR);
+        p.useJump();
+        SoundManager.getInstance().playPickup();
+    }
+
+    // Tường hoặc gạch (kể cả tường/gạch sa mạc, tuyết vì đều là lớp con)
+    private boolean isSolid(StaticObj tile) {
+        return tile instanceof Wall || tile instanceof Brick;
+    }
+
+    // Ô (col, row) đã có bom chưa nổ hay chưa
+    private boolean hasBombAt(int col, int row) {
+        for (GameObj obj : map.getObjects()) {
+            if (obj instanceof Bomb && !obj.isRemoved()
+                    && obj.getCol() == col && obj.getRow() == row) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private void setupPlayerControls(Scene scene) {
         scene.setOnKeyPressed(event -> {
@@ -543,6 +713,15 @@ public class BombermanGame extends Application {
                 pressedKeys.remove(key);
                 pressedKeys.add(key);
                 heldMovementKey = key;
+                lastDir = getDirectionFromKey(key);   // nhớ hướng đang quay mặt
+                return;
+            }
+
+            // Phím nhảy: E hoặc Shift
+            if (key == KeyCode.E || key == KeyCode.SHIFT) {
+                if (pressedKeys.add(key)) {            // giữ phím không nhảy liên tục
+                    tryJump(player, lastDir);
+                }
                 return;
             }
 
@@ -554,13 +733,7 @@ public class BombermanGame extends Application {
                 int col = player.getCol();
                 int row = player.getRow();
 
-                boolean bombExists = map.getObjects().stream()
-                        .anyMatch(obj ->
-                                obj instanceof Bomb
-                                        && !obj.isRemoved()
-                                        && obj.getCol() == col
-                                        && obj.getRow() == row
-                        );
+                boolean bombExists = hasBombAt(col, row);
 
                 int bombCount = 0;
 
@@ -572,6 +745,7 @@ public class BombermanGame extends Application {
 
                 if (!bombExists && bombCount < player.getBombCount()) {
                     map.addObject(new Bomb(col, row, map));
+                    SoundManager.getInstance().playPlaceBomb();
                 }
             }
         });
@@ -878,4 +1052,3 @@ public class BombermanGame extends Application {
                 new double[]{y + s * 0.35, y + s * 0.35, y + s}, 3);
     }
 }
-
