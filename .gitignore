@@ -38,3 +38,5 @@ build/
 ### Mac OS ###
 .DS_Store
 scores.txt
+hs_err_pid*.log
+test_scores.txt
