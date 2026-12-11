@@ -7,13 +7,24 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Leaderboard {
-    private static final String FILE_NAME = "scores.txt";
     private static final int MAX_ENTRIES = 10;
+
+    private final String fileName;                       // file lưu điểm
     private ArrayList<ScoreEntry> entries = new ArrayList<>();
+
+    // Game dùng: lưu vào scores.txt
+    public Leaderboard() {
+        this("scores.txt");
+    }
+
+    // Test dùng: lưu vào file riêng để không đụng điểm thật
+    public Leaderboard(String fileName) {
+        this.fileName = fileName;
+    }
 
     public void load() {
         entries.clear();
-        File file = new File(FILE_NAME);
+        File file = new File(fileName);
         if (!file.exists()) {
             return;
         }
@@ -35,7 +46,7 @@ public class Leaderboard {
 
     public void save() {
         try {
-            PrintWriter writer = new PrintWriter(FILE_NAME);
+            PrintWriter writer = new PrintWriter(fileName);
             for (ScoreEntry e : entries) {
                 writer.println(e.getName() + " " + e.getScore() + " " + e.getLevel());
             }
@@ -108,4 +119,3 @@ public class Leaderboard {
         return entries.get(0).getScore();
     }
 }
-
