@@ -1,15 +1,8 @@
 # OOP_Projcet
+
 ## Biểu đồ lớp
-
-![Tổng quan](docs/p1_tong_quan.png)
-
-Chi tiết từng phần:
-- [Lớp nền, nhân vật, bom](docs/p2_nhan_vat.png)
-- [Ô bản đồ và vật phẩm](docs/p3_o_vat_pham.png)
-- [Bản đồ, Factory, Abstract Factory](docs/p4_ban_do.png)
-- [Âm thanh, bảng xếp hạng, giao diện](docs/p5_giao_dien.png)
-
-Bản PDF đầy đủ: [docs/class_diagram.pdf](docs/class_diagram.pdf)
+![Biểu đồ lớp](docs/class_diagram_full.png)
+Bản PDF: [docs/class_diagram_full.pdf](docs/class_diagram_full.pdf)
 
 
 Chia vai trò:
